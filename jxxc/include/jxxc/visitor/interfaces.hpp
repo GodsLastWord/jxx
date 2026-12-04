@@ -21,4 +21,20 @@ struct ExpressionVisitor {
     virtual void visit(const ast::UnaryExpression&) = 0;
 };
 
+struct StatementVisitor {
+    virtual ~StatementVisitor() = default;
+    explicit StatementVisitor() = default;
+
+    explicit StatementVisitor(const StatementVisitor&) = delete;
+    StatementVisitor& operator=(const StatementVisitor&) = delete;
+
+    explicit StatementVisitor(StatementVisitor&&) = delete;
+    StatementVisitor& operator=(StatementVisitor&&) = delete;
+
+    virtual void visit(const ast::Statement&) = 0;
+    virtual void visit(const ast::InvalidStatement&) = 0;
+    virtual void visit(const ast::ExpressionStatement&) = 0;
+    virtual void visit(const ast::BlockStatement&) = 0;
+};
+
 }
