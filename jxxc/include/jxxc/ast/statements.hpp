@@ -1,0 +1,71 @@
+#pragma once
+
+#include <vector>
+
+#include "../tokens.hpp"
+#include "../visitor/interfaces.hpp"
+#include "expressions.hpp"
+#include "forwards.hpp"
+
+namespace jxxc::ast {
+
+struct Statement {
+    explicit Statement() = default;
+    virtual ~Statement() = default;
+
+    explicit Statement(const Statement&) = delete;
+    Statement& operator=(const Statement&) = delete;
+
+    explicit Statement(Statement&&) = delete;
+    Statement& operator=(Statement&&) = delete;
+
+    virtual void accept(visitor::StatementVisitor&) const = 0;
+};
+
+struct InvalidStatement : public Statement {
+    const Token error;
+
+    explicit InvalidStatement(Token error)
+        : error{ error } {
+    }
+
+    void accept(visitor::StatementVisitor& v) const override {
+        v.visit(*this);
+    }
+};
+
+struct ExpressionStatement : public Statement {
+    const Expression* expression;
+
+    explicit ExpressionStatement(const Expression* expression)
+        : expression{ expression } {
+    }
+
+    ~ExpressionStatement() override {
+        delete expression;
+    }
+
+    void accept(visitor::StatementVisitor& v) const override {
+        v.visit(*this);
+    }
+};
+
+struct BlockStatement : public Statement {
+    const std::vector<Statement*> statements;
+
+    explicit BlockStatement(std::vector<Statement*>&& statements)
+        : statements{ std::move(statements) } {
+    }
+
+    ~BlockStatement() override {
+        for (Statement* s : statements) {
+            delete s;
+        }
+    }
+
+    void accept(visitor::StatementVisitor& v) const override {
+        v.visit(*this);
+    }
+};
+
+} // namespace jxxc::ast

@@ -8,4 +8,9 @@ struct LiteralExpression;
 struct BinaryExpression;
 struct UnaryExpression;
 
+struct Statement;
+struct InvalidStatement;
+struct ExpressionStatement;
+struct BlockStatement;
+
 }
