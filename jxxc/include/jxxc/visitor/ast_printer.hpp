@@ -4,12 +4,13 @@
 #include <print>
 
 #include "../ast/expressions.hpp"
+#include "../ast/statements.hpp"
+#include "../lexeme_pool.hpp"
 #include "interfaces.hpp"
-#include "jxxc/lexeme_pool.hpp"
 
 namespace jxxc::visitor {
 
-class ASTPrinter : public ExpressionVisitor {
+class ASTPrinter : public ExpressionVisitor, public StatementVisitor {
     std::size_t tabDepth{ 0 };
     const std::size_t tabLength{};
 
@@ -28,6 +29,11 @@ public:
     void visit(const ast::LiteralExpression&) override;
     void visit(const ast::BinaryExpression&) override;
     void visit(const ast::UnaryExpression&) override;
+
+    void visit(const ast::Statement&) override;
+    void visit(const ast::InvalidStatement&) override;
+    void visit(const ast::ExpressionStatement&) override;
+    void visit(const ast::BlockStatement&) override;
 
 public:
     template<typename... Arguments>

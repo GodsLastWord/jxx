@@ -35,4 +35,34 @@ void ASTPrinter::visit(const ast::UnaryExpression& expr) {
     print(")");
 }
 
+void ASTPrinter::visit(const ast::Statement& stmt) {
+    stmt.accept(*this);
+}
+
+void ASTPrinter::visit(const ast::InvalidStatement& stmt) {
+    print("(invalid `{}`)", lexemes.get(stmt.error.lexeme));
+}
+
+void ASTPrinter::visit(const ast::ExpressionStatement& stmt) {
+    print("(expression");
+
+    tabDepth++;
+    stmt.expression->accept(*this);
+    tabDepth--;
+    
+    print(")");
+}
+
+void ASTPrinter::visit(const ast::BlockStatement& stmt) {
+    print("(block");
+
+    tabDepth++;
+    for (const ast::Statement* s : stmt.statements) {
+        s->accept(*this);
+    }
+    tabDepth--;
+    
+    print(")");
+}
+
 } // namespace jxxc::visitor
