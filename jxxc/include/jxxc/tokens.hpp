@@ -36,8 +36,12 @@ struct Token {
         STAR,
         SLASH,
 
+        SEMICOLON,
+
         L_ROUND,
         R_ROUND,
+        L_CURLY,
+        R_CURLY,
     };
 
     Kind kind{ Kind::PLACEHOLDER };
