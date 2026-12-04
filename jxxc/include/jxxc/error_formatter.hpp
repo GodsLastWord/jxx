@@ -24,6 +24,10 @@ class ErrorFormatter {
 public:
     explicit ErrorFormatter(SourceText&, LexemePool&);
 
+    inline bool hadErrors() {
+        return errors;
+    }
+
     template<typename... Arguments>
     static void error(std::format_string<Arguments...> message, Arguments&&... arguments) {
         printExecutable();
@@ -38,12 +42,14 @@ public:
 
     template<typename... Arguments>
     void fatal(const Token& token, std::format_string<Arguments...> message, Arguments&&... arguments) {
+        errors = true;
         std::print("{}:[{}, {}]: ", sourceName, token.position.line, token.position.column);
         report("fatal error", message, std::forward<Arguments>(arguments)...);
     }
 
     template<typename... Arguments>
     void error(const Token& token, std::format_string<Arguments...> message, Arguments&&... arguments) {
+        errors = true;
         std::print("{}:[{}, {}]: ", sourceName, token.position.line, token.position.column);
 
         report("error", message, std::forward<Arguments>(arguments)...);
@@ -73,7 +79,7 @@ public:
             "^",
             token.position.column,
             "",
-            errorLexeme.length() - 1,
+            errorLexeme.length() == 0 ? 0 : errorLexeme.length() - 1,
             CLEAR
         );
         // clang-format on
@@ -93,7 +99,6 @@ public:
 private:
     template<typename... Arguments>
     inline static void report(const std::string& type, std::format_string<Arguments...> message, Arguments&&... arguments) {
-
         // clang-format off
         std::println(
             std::cerr,
