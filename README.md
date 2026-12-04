@@ -18,7 +18,7 @@ Using commands:
 # compile a J++ file
 .\bin\jxxc main.jxx
 
-# disasseble the bytecode
+# disassemble the bytecode
 .\bin\jxxd main.jxx.bxx
 
 # run the bytecode
