@@ -1,6 +1,8 @@
 #include "jxxc/parser.hpp"
 #include "jxxc/ast/expressions.hpp"
+#include "jxxc/ast/statements.hpp"
 #include "jxxc/tokens.hpp"
+#include <initializer_list>
 
 namespace jxxc {
 
@@ -22,12 +24,12 @@ Parser::Parser(SourceText& source, LexemePool& lexemes, ConstantPool& constants,
     advance();
 }
 
-auto Parser::parse(SourceText& source, LexemePool& lexemes, ConstantPool& constants, ErrorFormatter& errfmt) -> std::unique_ptr<ast::Expression> {
+auto Parser::parse(SourceText& source, LexemePool& lexemes, ConstantPool& constants, ErrorFormatter& errfmt) -> std::unique_ptr<ast::Statement> {
     return Parser{ source, lexemes, constants, errfmt }.parse();
 }
 
-auto Parser::parse() -> std::unique_ptr<ast::Expression> {
-    return std::unique_ptr<ast::Expression>{ parseExpression() };
+auto Parser::parse() -> std::unique_ptr<ast::Statement> {
+    return std::unique_ptr<ast::Statement>{ parseStatement() };
 }
 
 auto Parser::parseExpression(int precedence) -> ast::Expression* {
@@ -91,6 +93,34 @@ auto Parser::binary(ast::Expression* expr) -> ast::Expression* {
     return new ast::BinaryExpression{ operation, expr, parseExpression(operationPrecedence) };
 }
 
+auto Parser::parseStatement() -> ast::Statement* {
+
+    switch (currentToken.kind) {
+        case Token::Kind::L_CURLY:
+            return parseBlockStatement();
+        default:
+            break;
+    }
+
+    ast::Statement* stmt = new ast::ExpressionStatement{ parseExpression() };
+    consume(Token::Kind::SEMICOLON, "`;`");
+
+    return stmt;
+}
+
+auto Parser::parseBlockStatement() -> ast::Statement* {
+    advance();
+
+    std::vector<ast::Statement*> statements;
+    while (!checkCurrent({ Token::Kind::R_CURLY, Token::Kind::_EOF })) {
+        statements.push_back(parseStatement());
+    }
+
+    consume(Token::Kind::R_CURLY, "`}`");
+
+    return new ast::BlockStatement{ std::move(statements) };
+}
+
 void Parser::advance() {
     previousToken = currentToken;
     currentToken = nextToken;
@@ -103,6 +133,16 @@ void Parser::consume(Token::Kind kind, const std::string& message) {
     if (previousToken.kind != kind) {
         errfmt.expected(previousToken, "{}", message);
     }
+}
+
+bool Parser::checkCurrent(std::initializer_list<Token::Kind> kinds) {
+    for (Token::Kind kind : kinds) {
+        if (currentToken.kind == kind) {
+            return true;
+        }
+    }
+    
+    return false;
 }
 
 } // namespace jxxc

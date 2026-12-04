@@ -1,15 +1,18 @@
 #pragma once
 
-#include <memory>
+#include <initializer_list>
 #include <map>
+#include <memory>
 
 #include "ast/expressions.hpp"
+#include "ast/statements.hpp"
+#include "constant_pool.hpp"
 #include "error_formatter.hpp"
+#include "jxxc/ast/statements.hpp"
 #include "lexeme_pool.hpp"
 #include "scanner.hpp"
 #include "source_text.hpp"
 #include "tokens.hpp"
-#include "constant_pool.hpp"
 
 namespace jxxc {
 
@@ -45,8 +48,8 @@ class Parser {
 public:
     explicit Parser(SourceText&, LexemePool&, ConstantPool&, ErrorFormatter&);
 
-    auto parse() -> std::unique_ptr<ast::Expression>;
-    static auto parse(SourceText&, LexemePool&, ConstantPool&, ErrorFormatter&) -> std::unique_ptr<ast::Expression>;
+    auto parse() -> std::unique_ptr<ast::Statement>;
+    static auto parse(SourceText&, LexemePool&, ConstantPool&, ErrorFormatter&) -> std::unique_ptr<ast::Statement>;
 
 private:
     auto parseExpression(int = Precedence::NONE) -> ast::Expression*;
@@ -56,8 +59,13 @@ private:
     auto brackets() -> ast::Expression*;
     auto binary(ast::Expression*) -> ast::Expression*;
 
+    auto parseStatement() -> ast::Statement*;
+
+    auto parseBlockStatement() -> ast::Statement*;
+
     void advance();
     void consume(Token::Kind, const std::string&);
+    bool checkCurrent(std::initializer_list<Token::Kind>);
 };
 
 } // namespace jxxc
