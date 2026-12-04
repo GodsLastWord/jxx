@@ -8,6 +8,8 @@ namespace jxxc {
 const std::map<std::string, Token::Kind> Scanner::BRACKTES{
     { "(", Token::Kind::L_ROUND },
     { ")", Token::Kind::R_ROUND },
+    { "{", Token::Kind::L_CURLY },
+    { "}", Token::Kind::R_CURLY },
 };
 
 const std::map<std::string, Token::Kind> Scanner::OPERATORS{
@@ -15,6 +17,10 @@ const std::map<std::string, Token::Kind> Scanner::OPERATORS{
     { "-", Token::Kind::MINUS },
     { "*", Token::Kind::STAR  },
     { "/", Token::Kind::SLASH },
+};
+
+const std::map<std::string, Token::Kind> Scanner::SEPARATORS{
+    { ";", Token::Kind::SEMICOLON },
 };
 
 Scanner::Scanner(SourceText& source, LexemePool& lexemes, ErrorFormatter& errfmt)
@@ -44,6 +50,9 @@ Token Scanner::next() {
             break;
         case State::OPERATOR:
             token = scanOperator();
+            break;
+        case State::SEPARATOR:
+            token = scanSeparator();
             break;
         default:
             std::unreachable();
@@ -79,6 +88,10 @@ auto Scanner::getState(int c) -> State {
         return State::OPERATOR;
     }
 
+    if (isSeparator(c)) {
+        return State::SEPARATOR;
+    }
+
     return State::ERROR;
 }
 
@@ -100,6 +113,10 @@ bool Scanner::isBracket(int c) {
 
 bool Scanner::isOperator(int c) {
     return OPERATORS.contains(std::string(1, char(c)));
+}
+
+bool Scanner::isSeparator(int c) {
+    return SEPARATORS.contains(std::string(1, char(c)));
 }
 
 bool Scanner::isErrorToken(const Token& token) {
@@ -152,7 +169,7 @@ Token Scanner::scanBracket() {
 }
 
 Token Scanner::scanOperator() {
-    Position startingPosition = currentPosition(); 
+    Position startingPosition = currentPosition();
     std::string lexeme;
 
     for (int c = peek();; c = advance()) {
@@ -165,6 +182,22 @@ Token Scanner::scanOperator() {
     }
 
     return { OPERATORS.at(lexeme), lexemes.add(lexeme), startingPosition };
+}
+
+Token Scanner::scanSeparator() {
+    Position startingPosition = currentPosition();
+    std::string lexeme;
+
+    for (int c = peek();; c = advance()) {
+        lexeme += char(c);
+
+        if (!SEPARATORS.contains(lexeme)) {
+            lexeme.pop_back();
+            break;
+        }
+    }
+
+    return { SEPARATORS.at(lexeme), lexemes.add(lexeme), startingPosition };
 }
 
 Token Scanner::scanError() {

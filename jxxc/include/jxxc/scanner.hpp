@@ -19,10 +19,12 @@ class Scanner {
         NUMBER,
         BRACKET,
         OPERATOR,
+        SEPARATOR,
     };
 
     static const std::map<std::string, Token::Kind> BRACKTES;
     static const std::map<std::string, Token::Kind> OPERATORS;
+    static const std::map<std::string, Token::Kind> SEPARATORS;
 
     SourceText& source;
     LexemePool& lexemes;
@@ -45,6 +47,7 @@ private:
     static bool isDigit(int);
     static bool isBracket(int);
     static bool isOperator(int);
+    static bool isSeparator(int);
 
     static bool isErrorToken(const Token&);
 
@@ -53,6 +56,7 @@ private:
     Token scanNumber();
     Token scanBracket();
     Token scanOperator();
+    Token scanSeparator();
     Token scanError();
 
     void handleError(const Token&);
