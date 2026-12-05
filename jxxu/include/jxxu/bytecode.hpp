@@ -1,7 +1,10 @@
 #pragma once
 
+#include <fstream>
 #include <cstddef>
 #include <cstdint>
+
+#include "bytes_to_x.hpp"
 
 namespace jxxu {
 
@@ -26,6 +29,16 @@ struct ConstantType {
         INT,
     };
 };
+
+bool containsJXXBytecode(std::ifstream&);
+
+template<typename T>
+T getValue(std::ifstream& file) {
+    std::array<std::uint8_t, sizeof(T)> bytes;
+    file.read(reinterpret_cast<char*>(bytes.data()), bytes.size());
+    return jxxu::bytesTo<T>(bytes);
+}
+
 
 } // namespace jxxu
 
