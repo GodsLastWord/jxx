@@ -1,6 +1,7 @@
 .clangd
 *.jxx
 *.bxx
+*.ps1
 
 # Prerequisites
 *.d
