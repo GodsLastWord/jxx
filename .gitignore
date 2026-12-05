@@ -2,6 +2,8 @@
 *.jxx
 *.bxx
 *.ps1
+*.cmd
+*.bat
 
 # Prerequisites
 *.d
