@@ -9,7 +9,7 @@
 #include "jxxc/parser.hpp"
 #include "jxxc/source_text.hpp"
 #include "jxxc/visitor/ast_printer.hpp"
-#include "jxxc/visitor/expression_compiler.hpp"
+#include "jxxc/visitor/statement_compiler.hpp"
 
 #include "jxxu/bytecode.hpp"
 #include "jxxu/bytes_from_x.hpp"
@@ -68,28 +68,28 @@ int main(int argc, char* argv[]) {
 
     printer.visit(*tree);
 
-    // {
-    //     std::ofstream file{ fileName + ".bxx", std::ios::binary };
-    //
-    //     if (!file.is_open()) {
-    //         jxxc::ErrorFormatter::fatal("could not create `{}`", fileName + ".bxx");
-    //         return -1;
-    //     }
-    //
-    //     auto magicNumber = jxxu::bytesFrom(jxxu::info::MAGIC_NUMBER);
-    //     auto majorVersion = jxxu::bytesFrom(jxxu::info::MAJOR_VERSION);
-    //     auto minorVersion = jxxu::bytesFrom(jxxu::info::MINOR_VERSION);
-    //     std::vector<std::uint8_t> constantPoolBytecode = compileConstantPool(constantPool, lexemes);
-    //     std::vector<std::uint8_t> bytecode = jxxc::visitor::ExpressionCompiler::compile(*tree, constantPool, lexemes, errfmt);
-    //     auto bytecodeSize = jxxu::bytesFrom<std::uint32_t>(bytecode.size());
-    //
-    //     file.write(reinterpret_cast<const char*>(magicNumber.data()), magicNumber.size());                   // magic number
-    //     file.write(reinterpret_cast<const char*>(majorVersion.data()), majorVersion.size());                 // major version
-    //     file.write(reinterpret_cast<const char*>(minorVersion.data()), minorVersion.size());                 // minor version
-    //     file.write(reinterpret_cast<const char*>(constantPoolBytecode.data()), constantPoolBytecode.size()); // constant pool (size is added in compileConstantPool)
-    //     file.write(reinterpret_cast<const char*>(bytecodeSize.data()), bytecodeSize.size());                      // bytecode size
-    //     file.write(reinterpret_cast<const char*>(bytecode.data()), bytecode.size());                         // bytecode
-    // }
+    {
+        std::ofstream file{ fileName + ".bxx", std::ios::binary };
+
+        if (!file.is_open()) {
+            jxxc::ErrorFormatter::fatal("could not create `{}`", fileName + ".bxx");
+            return -1;
+        }
+
+        auto magicNumber = jxxu::bytesFrom(jxxu::info::MAGIC_NUMBER);
+        auto majorVersion = jxxu::bytesFrom(jxxu::info::MAJOR_VERSION);
+        auto minorVersion = jxxu::bytesFrom(jxxu::info::MINOR_VERSION);
+        std::vector<std::uint8_t> constantPoolBytecode = compileConstantPool(constantPool, lexemes);
+        std::vector<std::uint8_t> bytecode = jxxc::visitor::StatementCompiler::compile(*tree, constantPool, lexemes, errfmt);
+        auto bytecodeSize = jxxu::bytesFrom<std::uint32_t>(bytecode.size());
+
+        file.write(reinterpret_cast<const char*>(magicNumber.data()), magicNumber.size());                   // magic number
+        file.write(reinterpret_cast<const char*>(majorVersion.data()), majorVersion.size());                 // major version
+        file.write(reinterpret_cast<const char*>(minorVersion.data()), minorVersion.size());                 // minor version
+        file.write(reinterpret_cast<const char*>(constantPoolBytecode.data()), constantPoolBytecode.size()); // constant pool (size is added in compileConstantPool)
+        file.write(reinterpret_cast<const char*>(bytecodeSize.data()), bytecodeSize.size());                 // bytecode size
+        file.write(reinterpret_cast<const char*>(bytecode.data()), bytecode.size());                         // bytecode
+    }
 
     return 0;
 }
