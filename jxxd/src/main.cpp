@@ -11,24 +11,16 @@
 #include "jxxd/constant_pool.hpp"
 
 #include "jxxu/bytecode.hpp"
-#include "jxxu/bytes_to_x.hpp"
-
-template<typename T>
-T get(std::ifstream& file) {
-    std::array<std::uint8_t, sizeof(T)> bytes;
-    file.read(reinterpret_cast<char*>(bytes.data()), bytes.size());
-    return jxxu::bytesTo<T>(bytes);
-}
 
 std::vector<jxxd::Constant> parseConstantPool(std::ifstream& file) {
     std::vector<jxxd::Constant> constants;
 
-    std::uint32_t constantPoolSize = get<std::uint32_t>(file);
+    std::uint32_t constantPoolSize = jxxu::getValue<std::uint32_t>(file);
 
     for (std::size_t i = 0; i < constantPoolSize; i++) {
         switch (file.get()) {
             case jxxu::ConstantType::INT: {
-                constants.emplace_back(get<std::int32_t>(file));
+                constants.emplace_back(jxxu::getValue<std::int32_t>(file));
             }
         }
     }
@@ -59,7 +51,7 @@ void printConstantPool(const std::vector<jxxd::Constant>& constants) {
 }
 
 std::vector<std::uint8_t> parseBytecode(std::ifstream& file) {
-    const std::uint32_t bytecodeSize = get<std::uint32_t>(file);
+    const std::uint32_t bytecodeSize = jxxu::getValue<std::uint32_t>(file);
 
     std::vector<std::uint8_t> bytecode;
     bytecode.resize(bytecodeSize);
@@ -117,23 +109,6 @@ void printBytecode(const std::vector<std::uint8_t>& bytecode) {
     }
 }
 
-bool containsJXXBytecode(std::ifstream& file, const std::string& fileName) {
-    file.seekg(0, std::ios::beg);
-
-    using TypeOfMagicNumber = std::remove_const_t<decltype(jxxu::info::MAGIC_NUMBER)>;
-
-    std::uint32_t magicNumber = get<TypeOfMagicNumber>(file);
-
-    if (magicNumber != jxxu::info::MAGIC_NUMBER) {
-        std::println(std::cerr, "error: `{}` does not contain J++ bytecode", fileName);
-        return false;
-    }
-
-    // TODO: check versions
-
-    return true;
-}
-
 int main(int argc, char* argv[]) {
 
     if (argc < 2) {
@@ -153,7 +128,8 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    if (!containsJXXBytecode(file, fileName)) {
+    if (!jxxu::containsJXXBytecode(file)) {
+        std::println(std::cerr, "error: `{}` does not contain J++ bytecode", fileName);
         return 1;
     }
 
