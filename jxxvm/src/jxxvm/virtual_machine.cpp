@@ -43,7 +43,7 @@ void VirtualMachine::run() {
         i += (this->*INSTRUCTIONS.at(bytecode[i]))(i);
     }
 
-    if (!stack.empty()) {
+    while (!stack.empty()) {
         std::println("result: {}", popInt());
     }
 }
