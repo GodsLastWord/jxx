@@ -3,10 +3,10 @@
 #include <cstdint>
 #include <vector>
 
-#include "interfaces.hpp"
-#include "../lexeme_pool.hpp"
 #include "../constant_pool.hpp"
 #include "../error_formatter.hpp"
+#include "../lexeme_pool.hpp"
+#include "interfaces.hpp"
 
 namespace jxxc::visitor {
 
