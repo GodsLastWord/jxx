@@ -10,13 +10,13 @@
 namespace jxxc {
 
 void ConstantPool::addInt(std::size_t lexeme) {
-    entries.emplace_back(ConstantEntry{ jxxu::ConstantType::INT, lexeme });
+    if (findLexeme(lexeme) == entries.end()) {
+        entries.emplace_back(ConstantEntry{ jxxu::ConstantType::INT, lexeme });
+    }
 }
 
 std::uint16_t ConstantPool::indexOf(std::size_t lexeme) const {
-    auto it = std::find_if(entries.begin(), entries.end(), [lexeme](auto& p) -> bool {
-        return p.lexeme == lexeme;
-    });
+    auto it = findLexeme(lexeme);
 
     if (it != entries.end()) {
         return it - entries.begin();
@@ -29,6 +29,12 @@ std::uint16_t ConstantPool::indexOf(std::size_t lexeme) const {
 
 auto ConstantPool::constants() const -> const std::vector<ConstantEntry>& {
     return entries;
+}
+
+auto ConstantPool::findLexeme(std::size_t lexeme) const -> std::vector<ConstantEntry>::const_iterator {
+    return std::find_if(entries.begin(), entries.end(), [lexeme](const ConstantEntry& p) -> bool {
+        return p.lexeme == lexeme;
+    });
 }
 
 } // namespace jxxc
