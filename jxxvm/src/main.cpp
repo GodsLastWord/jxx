@@ -41,9 +41,14 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    std::ifstream file{ fileName };
+    std::ifstream file{ fileName, std::ios::binary };
     if (!file.is_open()) {
         std::println(std::cerr, "error: could not open `{}`", fileName);
+        return 1;
+    }
+
+    if (!jxxu::containsJXXBytecode(file)) {
+        std::println(std::cerr, "error: `{}` does not contains J++ bytecode", fileName);
         return 1;
     }
 
