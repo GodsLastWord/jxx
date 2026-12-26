@@ -29,6 +29,8 @@ struct Token {
 
         _EOF,
 
+        IDENTIFIER,
+
         INT_LITERAL,
 
         PLUS,
@@ -36,12 +38,16 @@ struct Token {
         STAR,
         SLASH,
 
+        ASSIGN,
+
         SEMICOLON,
 
         L_ROUND,
         R_ROUND,
         L_CURLY,
         R_CURLY,
+
+        INT,
     };
 
     Kind kind{ Kind::PLACEHOLDER };
