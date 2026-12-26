@@ -28,6 +28,7 @@ private:
     void visit(const ast::LiteralExpression&) override;
     void visit(const ast::BinaryExpression&) override;
     void visit(const ast::UnaryExpression&) override;
+    void visit(const ast::VariableDeclaringExpression&) override;
 
     void emitByte(std::uint8_t);
     void emit2Bytes(std::uint16_t);

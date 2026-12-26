@@ -1,4 +1,7 @@
 #include "jxxc/visitor/ast_printer.hpp"
+#include "jxxc/ast/expressions.hpp"
+#include "jxxc/ast/statements.hpp"
+#include "jxxc/ast/types.hpp"
 
 namespace jxxc::visitor {
 
@@ -35,6 +38,17 @@ void ASTPrinter::visit(const ast::UnaryExpression& expr) {
     print(")");
 }
 
+void ASTPrinter::visit(const ast::VariableDeclaringExpression& expr) {
+    print("(declare `{}`", lexemes.get(expr.name.lexeme));
+
+    tabDepth++;
+    expr.type->accept(*this);
+    expr.initializer->accept(*this);
+    tabDepth--;
+
+    print(")");
+}
+
 void ASTPrinter::visit(const ast::Statement& stmt) {
     stmt.accept(*this);
 }
@@ -49,7 +63,7 @@ void ASTPrinter::visit(const ast::ExpressionStatement& stmt) {
     tabDepth++;
     stmt.expression->accept(*this);
     tabDepth--;
-    
+
     print(")");
 }
 
@@ -61,8 +75,16 @@ void ASTPrinter::visit(const ast::BlockStatement& stmt) {
         s->accept(*this);
     }
     tabDepth--;
-    
+
     print(")");
+}
+
+void ASTPrinter::visit(const ast::Type& type) {
+    type.accept(*this);
+}
+
+void ASTPrinter::visit(const ast::TypeName& type) {
+    print("(type `{}`)", lexemes.get(type.name.lexeme));
 }
 
 } // namespace jxxc::visitor

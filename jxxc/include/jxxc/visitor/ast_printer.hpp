@@ -10,7 +10,7 @@
 
 namespace jxxc::visitor {
 
-class ASTPrinter : public ExpressionVisitor, public StatementVisitor {
+class ASTPrinter : public ASTVisitor {
     std::size_t tabDepth{ 0 };
     const std::size_t tabLength{};
 
@@ -29,11 +29,15 @@ public:
     void visit(const ast::LiteralExpression&) override;
     void visit(const ast::BinaryExpression&) override;
     void visit(const ast::UnaryExpression&) override;
+    void visit(const ast::VariableDeclaringExpression&) override;
 
     void visit(const ast::Statement&) override;
     void visit(const ast::InvalidStatement&) override;
     void visit(const ast::ExpressionStatement&) override;
     void visit(const ast::BlockStatement&) override;
+
+    void visit(const ast::Type&) override;
+    void visit(const ast::TypeName&) override;
 
 public:
     template<typename... Arguments>

@@ -68,6 +68,10 @@ void ExpressionCompiler::visit(const ast::UnaryExpression& expr) {
     }
 }
 
+void ExpressionCompiler::visit(const ast::VariableDeclaringExpression& expr) {
+    // TODO: implement the body after checking whether the parser works
+}
+
 void ExpressionCompiler::emitByte(std::uint8_t byte) {
     bytecode.push_back(byte);
 }
