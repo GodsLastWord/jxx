@@ -17,10 +17,15 @@ const std::map<std::string, Token::Kind> Scanner::OPERATORS{
     { "-", Token::Kind::MINUS },
     { "*", Token::Kind::STAR  },
     { "/", Token::Kind::SLASH },
+    { "=", Token::Kind::ASSIGN },
 };
 
 const std::map<std::string, Token::Kind> Scanner::SEPARATORS{
     { ";", Token::Kind::SEMICOLON },
+};
+
+const std::map<std::string, Token::Kind> Scanner::KEYWORDS{
+    { "int", Token::Kind::INT },
 };
 
 Scanner::Scanner(SourceText& source, LexemePool& lexemes, ErrorFormatter& errfmt)
@@ -42,6 +47,9 @@ Token Scanner::next() {
         case State::WHITESPACE:
             skipWhitespace();
             return next();
+        case State::WORD:
+            token = scanWord();
+            break;
         case State::NUMBER:
             token = scanNumber();
             break;
@@ -76,6 +84,10 @@ auto Scanner::getState(int c) -> State {
         return State::WHITESPACE;
     }
 
+    if (isLetter(c)) {
+        return State::WORD;
+    }
+
     if (isDigit(c)) {
         return State::NUMBER;
     }
@@ -107,6 +119,14 @@ bool Scanner::isDigit(int c) {
     return '0' <= c && c <= '9';
 }
 
+bool Scanner::isLetter(int c) {
+    return std::isalpha(c) || c == '_';
+}
+
+bool Scanner::isLetterOrDigit(int c) {
+    return isLetter(c) || isDigit(c);
+}
+
 bool Scanner::isBracket(int c) {
     return BRACKTES.contains(std::string(1, char(c)));
 }
@@ -117,6 +137,10 @@ bool Scanner::isOperator(int c) {
 
 bool Scanner::isSeparator(int c) {
     return SEPARATORS.contains(std::string(1, char(c)));
+}
+
+bool Scanner::isKeyword(const std::string& s) {
+    return KEYWORDS.contains(s);
 }
 
 bool Scanner::isErrorToken(const Token& token) {
@@ -141,11 +165,24 @@ void Scanner::skipWhitespace() {
     }
 }
 
+Token Scanner::scanWord() {
+    Position startingPosition = currentPosition();
+    std::string lexeme;
+
+    for (int c = peek(); isLetterOrDigit(c); c = advance()) {
+        lexeme += char(c);
+    }
+
+    Token::Kind kind = isKeyword(lexeme) ? KEYWORDS.at(lexeme) : Token::Kind::IDENTIFIER;
+
+    return { kind, lexemes.add(lexeme), startingPosition };
+}
+
 Token Scanner::scanNumber() {
     Position startingPosition = currentPosition();
     std::string lexeme;
 
-    for (int c = peek(); getState(c) == State::NUMBER; c = advance()) {
+    for (int c = peek(); isDigit(c); c = advance()) {
         lexeme += char(c);
     }
 

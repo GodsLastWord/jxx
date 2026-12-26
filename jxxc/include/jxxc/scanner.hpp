@@ -16,6 +16,7 @@ class Scanner {
         ERROR,
         _EOF,
         WHITESPACE,
+        WORD,
         NUMBER,
         BRACKET,
         OPERATOR,
@@ -25,6 +26,7 @@ class Scanner {
     static const std::map<std::string, Token::Kind> BRACKTES;
     static const std::map<std::string, Token::Kind> OPERATORS;
     static const std::map<std::string, Token::Kind> SEPARATORS;
+    static const std::map<std::string, Token::Kind> KEYWORDS;
 
     SourceText& source;
     LexemePool& lexemes;
@@ -45,14 +47,18 @@ private:
 
     static bool isWhitespace(int);
     static bool isDigit(int);
+    static bool isLetter(int);
+    static bool isLetterOrDigit(int);
     static bool isBracket(int);
     static bool isOperator(int);
     static bool isSeparator(int);
+    static bool isKeyword(const std::string&);
 
     static bool isErrorToken(const Token&);
 
     Token scanEof();
     void skipWhitespace();
+    Token scanWord();
     Token scanNumber();
     Token scanBracket();
     Token scanOperator();
