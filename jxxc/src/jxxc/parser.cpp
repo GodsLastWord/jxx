@@ -32,6 +32,26 @@ auto Parser::parse() -> std::unique_ptr<ast::Statement> {
     return std::unique_ptr<ast::Statement>{ parseStatement() };
 }
 
+auto Parser::parseEitherExpression() -> ast::Expression* {
+
+    if (checkCurrent({ Token::Kind::INT }) && checkNext({ Token::Kind::IDENTIFIER })) {
+        return parseVariableDeclaringExpression();
+    }
+
+    return parseExpression();
+}
+
+auto Parser::parseVariableDeclaringExpression() -> ast::Expression* {
+    auto type = parseType();
+
+    consume({ Token::Kind::IDENTIFIER }, "a valid identifier");
+    Token name = previousToken;
+
+    consume({ Token::Kind::ASSIGN }, "`=`");
+
+    return new ast::VariableDeclaringExpression{ type, name, parseExpression() };
+}
+
 auto Parser::parseExpression(int precedence) -> ast::Expression* {
 
     if (!PARSE_RULES.contains(currentToken.kind) || PARSE_RULES[currentToken.kind].prefix == nullptr) {
@@ -82,7 +102,7 @@ auto Parser::unary() -> ast::Expression* {
 auto Parser::brackets() -> ast::Expression* {
     advance();
     ast::Expression* expr = parseExpression();
-    consume(Token::Kind::R_ROUND, "`)`");
+    consume({ Token::Kind::R_ROUND }, "`)`");
     return expr;
 }
 
@@ -102,8 +122,8 @@ auto Parser::parseStatement() -> ast::Statement* {
             break;
     }
 
-    ast::Statement* stmt = new ast::ExpressionStatement{ parseExpression() };
-    consume(Token::Kind::SEMICOLON, "`;`");
+    ast::Statement* stmt = new ast::ExpressionStatement{ parseEitherExpression() };
+    consume({ Token::Kind::SEMICOLON }, "`;`");
 
     return stmt;
 }
@@ -116,10 +136,16 @@ auto Parser::parseBlockStatement() -> ast::Statement* {
         statements.push_back(parseStatement());
     }
 
-    consume(Token::Kind::R_CURLY, "`}`");
+    consume({ Token::Kind::R_CURLY }, "`}`");
 
     return new ast::BlockStatement{ std::move(statements) };
 }
+
+auto Parser::parseType() -> ast::Type* {
+    consume({ Token::Kind::INT }, "a type");
+
+    return new ast::TypeName{ previousToken };
+};
 
 void Parser::advance() {
     previousToken = currentToken;
@@ -127,10 +153,17 @@ void Parser::advance() {
     nextToken = scan.next();
 }
 
-void Parser::consume(Token::Kind kind, const std::string& message) {
+void Parser::consume(std::initializer_list<Token::Kind> kinds, const std::string& message) {
     advance();
 
-    if (previousToken.kind != kind) {
+    bool found = false;
+    for (Token::Kind kind : kinds) {
+        if (previousToken.kind == kind) {
+            found = true;
+        }
+    }
+
+    if (!found) {
         errfmt.expected(previousToken, "{}", message);
     }
 }
@@ -141,7 +174,17 @@ bool Parser::checkCurrent(std::initializer_list<Token::Kind> kinds) {
             return true;
         }
     }
-    
+
+    return false;
+}
+
+bool Parser::checkNext(std::initializer_list<Token::Kind> kinds) {
+    for (Token::Kind kind : kinds) {
+        if (nextToken.kind == kind) {
+            return true;
+        }
+    }
+
     return false;
 }
 

@@ -8,7 +8,6 @@
 #include "ast/statements.hpp"
 #include "constant_pool.hpp"
 #include "error_formatter.hpp"
-#include "jxxc/ast/statements.hpp"
 #include "lexeme_pool.hpp"
 #include "scanner.hpp"
 #include "source_text.hpp"
@@ -52,20 +51,23 @@ public:
     static auto parse(SourceText&, LexemePool&, ConstantPool&, ErrorFormatter&) -> std::unique_ptr<ast::Statement>;
 
 private:
+    auto parseEitherExpression() -> ast::Expression*;
+    auto parseVariableDeclaringExpression() -> ast::Expression*;
     auto parseExpression(int = Precedence::NONE) -> ast::Expression*;
-
     auto literal() -> ast::Expression*;
     auto unary() -> ast::Expression*;
     auto brackets() -> ast::Expression*;
     auto binary(ast::Expression*) -> ast::Expression*;
 
     auto parseStatement() -> ast::Statement*;
-
     auto parseBlockStatement() -> ast::Statement*;
 
+    auto parseType() -> ast::Type*;
+
     void advance();
-    void consume(Token::Kind, const std::string&);
+    void consume(std::initializer_list<Token::Kind>, const std::string&);
     bool checkCurrent(std::initializer_list<Token::Kind>);
+    bool checkNext(std::initializer_list<Token::Kind>);
 };
 
 } // namespace jxxc
