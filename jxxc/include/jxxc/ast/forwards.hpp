@@ -7,10 +7,14 @@ struct InvalidExpression;
 struct LiteralExpression;
 struct BinaryExpression;
 struct UnaryExpression;
+struct VariableDeclaringExpression;
 
 struct Statement;
 struct InvalidStatement;
 struct ExpressionStatement;
 struct BlockStatement;
+
+struct Type;
+struct TypeName;
 
 }
