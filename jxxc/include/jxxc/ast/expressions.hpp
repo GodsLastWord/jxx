@@ -3,6 +3,7 @@
 #include "../tokens.hpp"
 #include "../visitor/interfaces.hpp"
 #include "forwards.hpp"
+#include "types.hpp"
 
 namespace jxxc::ast {
 
@@ -75,6 +76,27 @@ struct UnaryExpression : public Expression {
 
     inline ~UnaryExpression() {
         delete operand;
+    }
+
+    inline void accept(visitor::ExpressionVisitor& v) const {
+        v.visit(*this);
+    }
+};
+
+struct VariableDeclaringExpression : public Expression {
+    const Type* type;
+    const Token name;
+    const Expression* initializer;
+
+    inline explicit VariableDeclaringExpression(const Type* type, Token name, const Expression* initializer)
+        : type{ type }
+        , name{ name }
+        , initializer{ initializer } {
+    }
+
+    inline ~VariableDeclaringExpression() {
+        delete type;
+        delete initializer;
     }
 
     inline void accept(visitor::ExpressionVisitor& v) const {
