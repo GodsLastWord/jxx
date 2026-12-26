@@ -19,6 +19,7 @@ struct ExpressionVisitor {
     virtual void visit(const ast::LiteralExpression&) = 0;
     virtual void visit(const ast::BinaryExpression&) = 0;
     virtual void visit(const ast::UnaryExpression&) = 0;
+    virtual void visit(const ast::VariableDeclaringExpression&) = 0;
 };
 
 struct StatementVisitor {
@@ -35,6 +36,31 @@ struct StatementVisitor {
     virtual void visit(const ast::InvalidStatement&) = 0;
     virtual void visit(const ast::ExpressionStatement&) = 0;
     virtual void visit(const ast::BlockStatement&) = 0;
+};
+
+struct TypeVisitor {
+    virtual ~TypeVisitor() = default;
+    explicit TypeVisitor() = default;
+
+    explicit TypeVisitor(const TypeVisitor&) = delete;
+    TypeVisitor& operator=(const TypeVisitor&) = delete;
+
+    explicit TypeVisitor(TypeVisitor&&) = delete;
+    TypeVisitor& operator=(TypeVisitor&&) = delete;
+
+    virtual void visit(const ast::Type&) = 0;
+    virtual void visit(const ast::TypeName&) = 0;
+};
+
+struct ASTVisitor : public ExpressionVisitor, public StatementVisitor, public TypeVisitor {
+    virtual ~ASTVisitor() = default;
+    explicit ASTVisitor() = default;
+
+    explicit ASTVisitor(const ASTVisitor&) = delete;
+    ASTVisitor& operator=(const ASTVisitor&) = delete;
+
+    explicit ASTVisitor(ASTVisitor&&) = delete;
+    ASTVisitor& operator=(ASTVisitor&&) = delete;
 };
 
 }
