@@ -6,10 +6,6 @@
 
 namespace jxxc {
 
-LexemePool::LexemePool() {
-    add("");
-}
-
 std::size_t LexemePool::add(const std::string& lexeme) {
     auto it = std::find(lexemes.begin(), lexemes.end(), lexeme);
 
