@@ -12,6 +12,7 @@
 #include "scanner.hpp"
 #include "source_text.hpp"
 #include "tokens.hpp"
+#include "type_pool.hpp"
 
 namespace jxxc {
 
@@ -38,6 +39,7 @@ class Parser {
 
     ErrorFormatter& errfmt;
     ConstantPool& constants;
+    TypePool& types;
     Scanner scan;
 
     Token previousToken;
@@ -45,10 +47,10 @@ class Parser {
     Token nextToken;
 
 public:
-    explicit Parser(SourceText&, LexemePool&, ConstantPool&, ErrorFormatter&);
+    explicit Parser(SourceText&, LexemePool&, ConstantPool&, TypePool&, ErrorFormatter&);
 
     auto parse() -> std::unique_ptr<ast::Statement>;
-    static auto parse(SourceText&, LexemePool&, ConstantPool&, ErrorFormatter&) -> std::unique_ptr<ast::Statement>;
+    static auto parse(SourceText&, LexemePool&, ConstantPool&, TypePool&, ErrorFormatter&) -> std::unique_ptr<ast::Statement>;
 
 private:
     auto parseEitherExpression() -> ast::Expression*;

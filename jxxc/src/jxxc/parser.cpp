@@ -1,8 +1,9 @@
-#include "jxxc/parser.hpp"
+#include <initializer_list>
+
 #include "jxxc/ast/expressions.hpp"
 #include "jxxc/ast/statements.hpp"
+#include "jxxc/parser.hpp"
 #include "jxxc/tokens.hpp"
-#include <initializer_list>
 
 namespace jxxc {
 
@@ -15,17 +16,18 @@ std::map<Token::Kind, Parser::ParseRule> Parser::PARSE_RULES{
     { Token::Kind::L_ROUND,     { Precedence::NONE, &Parser::brackets, nullptr }          },
 };
 
-Parser::Parser(SourceText& source, LexemePool& lexemes, ConstantPool& constants, ErrorFormatter& errfmt)
+Parser::Parser(SourceText& source, LexemePool& lexemes, ConstantPool& constants, TypePool& types, ErrorFormatter& errfmt)
     : errfmt{ errfmt }
     , constants{ constants }
+    , types{ types }
     , scan{ source, lexemes, errfmt } {
 
     advance();
     advance();
 }
 
-auto Parser::parse(SourceText& source, LexemePool& lexemes, ConstantPool& constants, ErrorFormatter& errfmt) -> std::unique_ptr<ast::Statement> {
-    return Parser{ source, lexemes, constants, errfmt }.parse();
+auto Parser::parse(SourceText& source, LexemePool& lexemes, ConstantPool& constants, TypePool& types, ErrorFormatter& errfmt) -> std::unique_ptr<ast::Statement> {
+    return Parser{ source, lexemes, constants, types, errfmt }.parse();
 }
 
 auto Parser::parse() -> std::unique_ptr<ast::Statement> {
@@ -34,7 +36,7 @@ auto Parser::parse() -> std::unique_ptr<ast::Statement> {
 
 auto Parser::parseEitherExpression() -> ast::Expression* {
 
-    if (checkCurrent({ Token::Kind::INT }) && checkNext({ Token::Kind::IDENTIFIER })) {
+    if (types.isType(currentToken.lexeme) && checkNext({ Token::Kind::IDENTIFIER })) {
         return parseVariableDeclaringExpression();
     }
 
@@ -142,8 +144,11 @@ auto Parser::parseBlockStatement() -> ast::Statement* {
 }
 
 auto Parser::parseType() -> ast::Type* {
-    consume({ Token::Kind::INT }, "a type");
+    if (!types.isType(currentToken.lexeme)) {
+        errfmt.expected(currentToken, "a type");
+    }
 
+    advance();
     return new ast::TypeName{ previousToken };
 };
 
