@@ -8,6 +8,7 @@
 #include "jxxc/lexeme_pool.hpp"
 #include "jxxc/parser.hpp"
 #include "jxxc/source_text.hpp"
+#include "jxxc/type_pool.hpp"
 #include "jxxc/visitor/ast_printer.hpp"
 #include "jxxc/visitor/statement_compiler.hpp"
 
@@ -57,10 +58,11 @@ int main(int argc, char* argv[]) {
 
     jxxc::LexemePool lexemes;
     jxxc::ConstantPool constants;
+    jxxc::TypePool types;
     jxxc::ErrorFormatter errfmt{ text, lexemes };
     jxxc::visitor::ASTPrinter printer{ lexemes };
 
-    auto tree = jxxc::Parser::parse(text, lexemes, constants, errfmt);
+    auto tree = jxxc::Parser::parse(text, lexemes, constants, types, errfmt);
 
     if (errfmt.hadErrors()) {
         return 1;
