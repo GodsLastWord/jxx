@@ -9,12 +9,22 @@
 #include "constant_pool.hpp"
 #include "error_formatter.hpp"
 #include "lexeme_pool.hpp"
+#include "local_variables.hpp"
 #include "scanner.hpp"
 #include "source_text.hpp"
 #include "tokens.hpp"
 #include "type_pool.hpp"
 
 namespace jxxc {
+
+struct ParserContext {
+    SourceText& source;
+    ErrorFormatter& errfmt;
+    LexemePool& lexemes;
+    ConstantPool& constants;
+    TypePool& types;
+    LocalVariables& variables;
+};
 
 class Parser {
     using PrefixFunction = auto (Parser::*)() -> ast::Expression*;
@@ -37,9 +47,7 @@ class Parser {
 
     static std::map<Token::Kind, ParseRule> PARSE_RULES;
 
-    ErrorFormatter& errfmt;
-    ConstantPool& constants;
-    TypePool& types;
+    ParserContext context;
     Scanner scan;
 
     Token previousToken;
@@ -47,10 +55,10 @@ class Parser {
     Token nextToken;
 
 public:
-    explicit Parser(SourceText&, LexemePool&, ConstantPool&, TypePool&, ErrorFormatter&);
+    explicit Parser(ParserContext);
 
     auto parse() -> std::unique_ptr<ast::Statement>;
-    static auto parse(SourceText&, LexemePool&, ConstantPool&, TypePool&, ErrorFormatter&) -> std::unique_ptr<ast::Statement>;
+    static auto parse(ParserContext) -> std::unique_ptr<ast::Statement>;
 
 private:
     auto parseEitherExpression() -> ast::Expression*;
@@ -64,7 +72,7 @@ private:
     auto parseStatement() -> ast::Statement*;
     auto parseBlockStatement() -> ast::Statement*;
 
-    auto parseType() -> ast::Type*;
+    auto parseType() -> ast::TypeName*;
 
     void advance();
     void consume(std::initializer_list<Token::Kind>, const std::string&);

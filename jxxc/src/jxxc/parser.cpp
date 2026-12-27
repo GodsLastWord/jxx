@@ -2,6 +2,7 @@
 
 #include "jxxc/ast/expressions.hpp"
 #include "jxxc/ast/statements.hpp"
+#include "jxxc/local_variables.hpp"
 #include "jxxc/parser.hpp"
 #include "jxxc/tokens.hpp"
 
@@ -16,18 +17,16 @@ std::map<Token::Kind, Parser::ParseRule> Parser::PARSE_RULES{
     { Token::Kind::L_ROUND,     { Precedence::NONE, &Parser::brackets, nullptr }          },
 };
 
-Parser::Parser(SourceText& source, LexemePool& lexemes, ConstantPool& constants, TypePool& types, ErrorFormatter& errfmt)
-    : errfmt{ errfmt }
-    , constants{ constants }
-    , types{ types }
-    , scan{ source, lexemes, errfmt } {
+Parser::Parser(ParserContext context)
+    : context{ context }
+    , scan{ context.source, context.lexemes, context.errfmt } {
 
     advance();
     advance();
 }
 
-auto Parser::parse(SourceText& source, LexemePool& lexemes, ConstantPool& constants, TypePool& types, ErrorFormatter& errfmt) -> std::unique_ptr<ast::Statement> {
-    return Parser{ source, lexemes, constants, types, errfmt }.parse();
+auto Parser::parse(ParserContext context) -> std::unique_ptr<ast::Statement> {
+    return Parser{ context }.parse();
 }
 
 auto Parser::parse() -> std::unique_ptr<ast::Statement> {
@@ -36,7 +35,7 @@ auto Parser::parse() -> std::unique_ptr<ast::Statement> {
 
 auto Parser::parseEitherExpression() -> ast::Expression* {
 
-    if (types.isType(currentToken.lexeme) && checkNext({ Token::Kind::IDENTIFIER })) {
+    if (context.types.isType(currentToken.lexeme) && checkNext({ Token::Kind::IDENTIFIER })) {
         return parseVariableDeclaringExpression();
     }
 
@@ -49,6 +48,14 @@ auto Parser::parseVariableDeclaringExpression() -> ast::Expression* {
     consume({ Token::Kind::IDENTIFIER }, "a valid identifier");
     Token name = previousToken;
 
+    if (context.variables.hasWithinCurrent(name.lexeme)) {
+        context.errfmt.error(name, "this name is already used");
+    }
+
+    else {
+        context.variables.add(name, type);
+    }
+
     consume({ Token::Kind::ASSIGN }, "`=`");
 
     return new ast::VariableDeclaringExpression{ type, name, parseExpression() };
@@ -57,7 +64,7 @@ auto Parser::parseVariableDeclaringExpression() -> ast::Expression* {
 auto Parser::parseExpression(int precedence) -> ast::Expression* {
 
     if (!PARSE_RULES.contains(currentToken.kind) || PARSE_RULES[currentToken.kind].prefix == nullptr) {
-        errfmt.expected(currentToken, "a primary expression");
+        context.errfmt.expected(currentToken, "a primary expression");
         advance();
         return new ast::InvalidExpression{ previousToken };
     }
@@ -86,7 +93,7 @@ auto Parser::parseExpression(int precedence) -> ast::Expression* {
 auto Parser::literal() -> ast::Expression* {
     switch (currentToken.kind) {
         case Token::Kind::INT_LITERAL:
-            constants.addInt(currentToken.lexeme);
+            context.constants.addInt(currentToken.lexeme);
         default:
             break;
     }
@@ -131,6 +138,8 @@ auto Parser::parseStatement() -> ast::Statement* {
 }
 
 auto Parser::parseBlockStatement() -> ast::Statement* {
+    context.variables.beginScope();
+
     advance();
 
     std::vector<ast::Statement*> statements;
@@ -140,12 +149,13 @@ auto Parser::parseBlockStatement() -> ast::Statement* {
 
     consume({ Token::Kind::R_CURLY }, "`}`");
 
+    context.variables.endScope();
     return new ast::BlockStatement{ std::move(statements) };
 }
 
-auto Parser::parseType() -> ast::Type* {
-    if (!types.isType(currentToken.lexeme)) {
-        errfmt.expected(currentToken, "a type");
+auto Parser::parseType() -> ast::TypeName* {
+    if (!context.types.isType(currentToken.lexeme)) {
+        context.errfmt.expected(currentToken, "a type");
     }
 
     advance();
@@ -169,7 +179,7 @@ void Parser::consume(std::initializer_list<Token::Kind> kinds, const std::string
     }
 
     if (!found) {
-        errfmt.expected(previousToken, "{}", message);
+        context.errfmt.expected(previousToken, "{}", message);
     }
 }
 
