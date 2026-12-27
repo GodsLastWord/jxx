@@ -50,8 +50,8 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    jxxc::SourceText text{ fileName };
-    if (!text.isOpen()) {
+    jxxc::SourceText source{ fileName };
+    if (!source.isOpen()) {
         jxxc::ErrorFormatter::fatal("`{}` could not be opened", fileName);
         return 1;
     }
@@ -59,16 +59,20 @@ int main(int argc, char* argv[]) {
     jxxc::LexemePool lexemes;
     jxxc::ConstantPool constants;
     jxxc::TypePool types;
-    jxxc::ErrorFormatter errfmt{ text, lexemes };
-    jxxc::visitor::ASTPrinter printer{ lexemes };
+    jxxc::ErrorFormatter errfmt{ source, lexemes };
+    jxxc::LocalVariables variables;
 
-    auto tree = jxxc::Parser::parse(text, lexemes, constants, types, errfmt);
+    auto tree = jxxc::Parser::parse({ source, errfmt, lexemes, constants, types, variables });
 
     if (errfmt.hadErrors()) {
         return 1;
     }
 
+    jxxc::visitor::ASTPrinter printer{ lexemes };
     printer.visit(*tree);
+
+    std::println("--- VARIABLES ---");
+    variables.print(lexemes);
 
     // {
     //     std::ofstream file{ fileName + ".bxx", std::ios::binary };
