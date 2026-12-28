@@ -17,6 +17,7 @@ struct ExpressionVisitor {
     virtual void visit(const ast::Expression&) = 0;
     virtual void visit(const ast::InvalidExpression&) = 0;
     virtual void visit(const ast::LiteralExpression&) = 0;
+    virtual void visit(const ast::VariableExpression&) = 0;
     virtual void visit(const ast::BinaryExpression&) = 0;
     virtual void visit(const ast::UnaryExpression&) = 0;
     virtual void visit(const ast::VariableDeclaringExpression&) = 0;
