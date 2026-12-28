@@ -5,15 +5,18 @@
 #include "jxxc/local_variables.hpp"
 #include "jxxc/parser.hpp"
 #include "jxxc/tokens.hpp"
+#include "jxxc/visitor/assignment_checker.hpp"
 
 namespace jxxc {
 
 std::map<Token::Kind, Parser::ParseRule> Parser::PARSE_RULES{
     { Token::Kind::INT_LITERAL, { Precedence::NONE, &Parser::literal, nullptr }           },
+    { Token::Kind::IDENTIFIER,  { Precedence::NONE, &Parser::variable, nullptr }          },
     { Token::Kind::PLUS,        { Precedence::ADDITIVE, &Parser::unary, &Parser::binary } },
     { Token::Kind::MINUS,       { Precedence::ADDITIVE, &Parser::unary, &Parser::binary } },
     { Token::Kind::STAR,        { Precedence::MULTIPLICATIVE, nullptr, &Parser::binary }  },
     { Token::Kind::SLASH,       { Precedence::MULTIPLICATIVE, nullptr, &Parser::binary }  },
+    { Token::Kind::ASSIGN,      { Precedence::ASSIGNMENT, nullptr, &Parser::assign }      },
     { Token::Kind::L_ROUND,     { Precedence::NONE, &Parser::brackets, nullptr }          },
 };
 
@@ -102,6 +105,16 @@ auto Parser::literal() -> ast::Expression* {
     return new ast::LiteralExpression{ previousToken };
 }
 
+auto Parser::variable() -> ast::Expression* {
+    advance();
+
+    if (!context.variables.has(previousToken.lexeme)) {
+        context.errfmt.error(previousToken, "an undeclared name was found");
+    }
+
+    return new ast::VariableExpression{ previousToken };
+};
+
 auto Parser::unary() -> ast::Expression* {
     advance();
     Token operation = previousToken;
@@ -122,6 +135,13 @@ auto Parser::binary(ast::Expression* expr) -> ast::Expression* {
     return new ast::BinaryExpression{ operation, expr, parseExpression(operationPrecedence) };
 }
 
+auto Parser::assign(ast::Expression* expr) -> ast::Expression* {
+    advance();
+    Token operation = previousToken;
+    int operationPrecedence = PARSE_RULES[operation.kind].precedence - 1;
+    return new ast::BinaryExpression{ operation, expr, parseExpression(operationPrecedence) };
+}
+
 auto Parser::parseStatement() -> ast::Statement* {
 
     switch (currentToken.kind) {
@@ -131,7 +151,10 @@ auto Parser::parseStatement() -> ast::Statement* {
             break;
     }
 
-    ast::Statement* stmt = new ast::ExpressionStatement{ parseEitherExpression() };
+    auto expr = parseEitherExpression();
+    visitor::AssignmentChecker::checkForCorrectness(*expr, context.errfmt);
+
+    ast::Statement* stmt = new ast::ExpressionStatement{ expr };
     consume({ Token::Kind::SEMICOLON }, "`;`");
 
     return stmt;

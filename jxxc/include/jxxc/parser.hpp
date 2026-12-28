@@ -33,6 +33,7 @@ class Parser {
     struct Precedence {
         enum : int {
             NONE,
+            ASSIGNMENT,
             ADDITIVE,
             MULTIPLICATIVE,
             UNARY,
@@ -65,9 +66,11 @@ private:
     auto parseVariableDeclaringExpression() -> ast::Expression*;
     auto parseExpression(int = Precedence::NONE) -> ast::Expression*;
     auto literal() -> ast::Expression*;
+    auto variable() -> ast::Expression*;
     auto unary() -> ast::Expression*;
     auto brackets() -> ast::Expression*;
     auto binary(ast::Expression*) -> ast::Expression*;
+    auto assign(ast::Expression*) -> ast::Expression*;
 
     auto parseStatement() -> ast::Statement*;
     auto parseBlockStatement() -> ast::Statement*;
