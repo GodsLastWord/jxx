@@ -30,6 +30,10 @@ void ExpressionCompiler::visit(const ast::LiteralExpression& expr) {
     emit2Bytes(constants.indexOf(expr.literal.lexeme));
 }
 
+void ExpressionCompiler::visit(const ast::VariableExpression& expr) {
+    // TODO: implement the body after checking whether the parser works
+}
+
 void ExpressionCompiler::visit(const ast::BinaryExpression& expr) {
     expr.leftOperand->accept(*this);
     expr.rightOperand->accept(*this);

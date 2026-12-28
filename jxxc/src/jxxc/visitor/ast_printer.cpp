@@ -17,6 +17,10 @@ void ASTPrinter::visit(const ast::LiteralExpression& expr) {
     print("(literal `{}`)", lexemes.get(expr.literal.lexeme));
 }
 
+void ASTPrinter::visit(const ast::VariableExpression& expr) {
+    print("(variable `{}`)", lexemes.get(expr.name.lexeme));
+}
+
 void ASTPrinter::visit(const ast::BinaryExpression& expr) {
     print("(binary `{}`", lexemes.get(expr.operation.lexeme));
 

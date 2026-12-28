@@ -27,6 +27,7 @@ public:
     void visit(const ast::Expression&) override;
     void visit(const ast::InvalidExpression&) override;
     void visit(const ast::LiteralExpression&) override;
+    void visit(const ast::VariableExpression&) override;
     void visit(const ast::BinaryExpression&) override;
     void visit(const ast::UnaryExpression&) override;
     void visit(const ast::VariableDeclaringExpression&) override;
