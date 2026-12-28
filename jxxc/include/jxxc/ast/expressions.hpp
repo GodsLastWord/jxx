@@ -27,7 +27,7 @@ struct InvalidExpression : public Expression {
         : error{ error } {
     }
 
-    inline void accept(visitor::ExpressionVisitor& v) const {
+    inline void accept(visitor::ExpressionVisitor& v) const override {
         v.visit(*this);
     }
 };
@@ -39,7 +39,19 @@ struct LiteralExpression : public Expression {
         : literal{ literal } {
     }
 
-    inline void accept(visitor::ExpressionVisitor& v) const {
+    inline void accept(visitor::ExpressionVisitor& v) const override {
+        v.visit(*this);
+    }
+};
+
+struct VariableExpression : public Expression {
+    const Token name;
+
+    inline explicit VariableExpression(Token name)
+        : name{ name } {
+    }
+
+    inline void accept(visitor::ExpressionVisitor& v) const override {
         v.visit(*this);
     }
 };
@@ -55,12 +67,12 @@ struct BinaryExpression : public Expression {
         , rightOperand{ right } {
     }
 
-    inline ~BinaryExpression() {
+    inline ~BinaryExpression() override {
         delete leftOperand;
         delete rightOperand;
     }
 
-    inline void accept(visitor::ExpressionVisitor& v) const {
+    inline void accept(visitor::ExpressionVisitor& v) const override {
         v.visit(*this);
     }
 };
@@ -74,11 +86,11 @@ struct UnaryExpression : public Expression {
         , operand{ operand } {
     }
 
-    inline ~UnaryExpression() {
+    inline ~UnaryExpression() override {
         delete operand;
     }
 
-    inline void accept(visitor::ExpressionVisitor& v) const {
+    inline void accept(visitor::ExpressionVisitor& v) const override {
         v.visit(*this);
     }
 };
@@ -94,12 +106,12 @@ struct VariableDeclaringExpression : public Expression {
         , initializer{ initializer } {
     }
 
-    inline ~VariableDeclaringExpression() {
+    inline ~VariableDeclaringExpression() override {
         delete type;
         delete initializer;
     }
 
-    inline void accept(visitor::ExpressionVisitor& v) const {
+    inline void accept(visitor::ExpressionVisitor& v) const override {
         v.visit(*this);
     }
 };
