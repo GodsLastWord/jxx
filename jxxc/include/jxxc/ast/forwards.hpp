@@ -5,6 +5,7 @@ namespace jxxc::ast {
 struct Expression;
 struct InvalidExpression;
 struct LiteralExpression;
+struct VariableExpression;
 struct BinaryExpression;
 struct UnaryExpression;
 struct VariableDeclaringExpression;
