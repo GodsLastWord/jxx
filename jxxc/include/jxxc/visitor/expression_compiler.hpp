@@ -6,6 +6,7 @@
 #include "../constant_pool.hpp"
 #include "../error_formatter.hpp"
 #include "../lexeme_pool.hpp"
+#include "../local_variables.hpp"
 #include "interfaces.hpp"
 
 namespace jxxc::visitor {
@@ -15,12 +16,16 @@ class ExpressionCompiler : private ExpressionVisitor {
 
     const ConstantPool& constants;
     const LexemePool& lexemes;
+    const LocalVariables& variables;
     ErrorFormatter& errfmt;
 
-    ExpressionCompiler(const ConstantPool&, const LexemePool&, ErrorFormatter&);
+    Token variableName;
+    bool assignment{ false };
+
+    ExpressionCompiler(const ConstantPool&, const LocalVariables&, const LexemePool&, ErrorFormatter&);
 
 public:
-    static auto compile(const ast::Expression&, const ConstantPool&, const LexemePool&, ErrorFormatter&) -> std::vector<std::uint8_t>;
+    static auto compile(const ast::Expression&, const ConstantPool&, const LocalVariables&, const LexemePool&, ErrorFormatter&) -> std::vector<std::uint8_t>;
 
 private:
     void visit(const ast::Expression&) override;
@@ -33,6 +38,9 @@ private:
 
     void emitByte(std::uint8_t);
     void emit2Bytes(std::uint16_t);
+
+    bool isAssignment(Token::Kind);
+    void compileAssignment(const ast::BinaryExpression&);
 };
 
 } // namespace jxxc::visitor

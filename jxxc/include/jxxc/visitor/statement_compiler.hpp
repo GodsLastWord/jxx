@@ -7,6 +7,7 @@
 #include "../constant_pool.hpp"
 #include "../error_formatter.hpp"
 #include "../lexeme_pool.hpp"
+#include "../local_variables.hpp"
 #include "interfaces.hpp"
 
 namespace jxxc::visitor {
@@ -14,14 +15,17 @@ namespace jxxc::visitor {
 class StatementCompiler : private StatementVisitor {
     std::vector<std::uint8_t> bytecode;
 
+    std::size_t currentSubscopeIndex{ 0 };
+
     const ConstantPool& constants;
     const LexemePool& lexemes;
+    LocalVariables& variables;
     ErrorFormatter& errfmt;
 
-    StatementCompiler(const ConstantPool&, const LexemePool&, ErrorFormatter&);
+    StatementCompiler(const ConstantPool&, LocalVariables&, const LexemePool&, ErrorFormatter&);
 
 public:
-    static auto compile(const ast::Statement&, const ConstantPool&, const LexemePool&, ErrorFormatter&) -> std::vector<std::uint8_t>;
+    static auto compile(const ast::Statement&, const ConstantPool&, LocalVariables&, const LexemePool&, ErrorFormatter&) -> std::vector<std::uint8_t>;
 
 private:
     void visit(const ast::Statement&) override;

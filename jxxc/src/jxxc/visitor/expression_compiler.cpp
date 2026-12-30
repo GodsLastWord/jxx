@@ -1,18 +1,21 @@
 #include "jxxc/visitor/expression_compiler.hpp"
 
 #include "jxxc/ast/expressions.hpp"
+
 #include "jxxu/bytecode.hpp"
+#include "jxxu/bytes_from_x.hpp"
 
 namespace jxxc::visitor {
 
-ExpressionCompiler::ExpressionCompiler(const ConstantPool& constants, const LexemePool& lexemes, ErrorFormatter& errfmt)
+ExpressionCompiler::ExpressionCompiler(const ConstantPool& constants, const LocalVariables& variables, const LexemePool& lexemes, ErrorFormatter& errfmt)
     : constants{ constants }
+    , variables{ variables }
     , lexemes{ lexemes }
-    , errfmt{ errfmt }{
+    , errfmt{ errfmt } {
 }
 
-auto ExpressionCompiler::compile(const ast::Expression& expression, const ConstantPool& constants, const LexemePool& lexemes, ErrorFormatter& errfmt) -> std::vector<std::uint8_t> {
-    ExpressionCompiler compiler{ constants, lexemes, errfmt };
+auto ExpressionCompiler::compile(const ast::Expression& expression, const ConstantPool& constants, const LocalVariables& variables, const LexemePool& lexemes, ErrorFormatter& errfmt) -> std::vector<std::uint8_t> {
+    ExpressionCompiler compiler{ constants, variables, lexemes, errfmt };
     compiler.visit(expression);
     return compiler.bytecode;
 }
@@ -31,10 +34,21 @@ void ExpressionCompiler::visit(const ast::LiteralExpression& expr) {
 }
 
 void ExpressionCompiler::visit(const ast::VariableExpression& expr) {
-    // TODO: implement the body after checking whether the parser works
+    if (assignment) {
+        variableName = expr.name;
+        return;
+    }
+
+    emitByte(jxxu::BytecodeInstruction::INT_LOAD);
+    emit2Bytes(variables.findVariable(expr.name.lexeme).value().index);
 }
 
 void ExpressionCompiler::visit(const ast::BinaryExpression& expr) {
+    if (isAssignment(expr.operation.kind)) {
+        compileAssignment(expr);
+        return;
+    }
+
     expr.leftOperand->accept(*this);
     expr.rightOperand->accept(*this);
 
@@ -73,7 +87,13 @@ void ExpressionCompiler::visit(const ast::UnaryExpression& expr) {
 }
 
 void ExpressionCompiler::visit(const ast::VariableDeclaringExpression& expr) {
-    // TODO: implement the body after checking whether the parser works
+    expr.initializer->accept(*this);
+
+    emitByte(jxxu::BytecodeInstruction::INT_STORE);
+    emit2Bytes(variables.findVariable(expr.name.lexeme).value().index);
+
+    emitByte(jxxu::BytecodeInstruction::INT_LOAD);
+    emit2Bytes(variables.findVariable(expr.name.lexeme).value().index);
 }
 
 void ExpressionCompiler::emitByte(std::uint8_t byte) {
@@ -81,10 +101,35 @@ void ExpressionCompiler::emitByte(std::uint8_t byte) {
 }
 
 void ExpressionCompiler::emit2Bytes(std::uint16_t twoBytes) {
-    std::uint8_t* bytes = reinterpret_cast<std::uint8_t*>(&twoBytes);
+    auto bytes = jxxu::bytesFrom<std::uint16_t>(twoBytes);
+    bytecode.insert(bytecode.end(), bytes.begin(), bytes.end());
+}
 
-    bytecode.push_back(bytes[1]);
-    bytecode.push_back(bytes[0]);
+bool ExpressionCompiler::isAssignment(Token::Kind kind) {
+    switch (kind) {
+        case Token::Kind::ASSIGN:
+            return true;
+        default:
+            return false;
+    }
+}
+
+void ExpressionCompiler::compileAssignment(const ast::BinaryExpression& expr) {
+    assignment = true;
+    expr.leftOperand->accept(*this);
+    assignment = false;
+
+    Token currentVariableName = variableName;
+
+    expr.rightOperand->accept(*this);
+
+    std::uint16_t index = variables.findVariable(currentVariableName.lexeme).value().index;
+    
+    emitByte(jxxu::BytecodeInstruction::INT_STORE);
+    emit2Bytes(index);
+    
+    emitByte(jxxu::BytecodeInstruction::INT_LOAD);
+    emit2Bytes(index);
 }
 
 } // namespace jxxc::visitor
