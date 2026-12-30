@@ -18,7 +18,9 @@ struct BytecodeInstruction {
         INT_SUB,
         INT_MUL,
         INT_DIV,
-        INT_NEG
+        INT_NEG,
+        INT_STORE,
+        INT_LOAD,
     };
 };
 
