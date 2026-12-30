@@ -1,10 +1,9 @@
 #include "jxxvm/virtual_machine.hpp"
 
-#include <stdexcept>
 #include <print>
+#include <stdexcept>
 
 #include "jxxu/bytecode.hpp"
-#include "jxxu/bytes_from_x.hpp"
 #include "jxxu/bytes_to_x.hpp"
 
 namespace jxxvm {
@@ -26,15 +25,19 @@ const std::map<std::uint8_t, InstructionFunction> VirtualMachine::INSTRUCTIONS{
     { BI::INT_MUL,        &VirtualMachine::intMul        },
     { BI::INT_DIV,        &VirtualMachine::intDiv        },
     { BI::INT_NEG,        &VirtualMachine::intNeg        },
+    { BI::INT_STORE,      &VirtualMachine::intStore      },
+    { BI::INT_LOAD,       &VirtualMachine::intLoad       },
 };
 
-VirtualMachine::VirtualMachine(const std::vector<std::uint8_t>& bytecode, const ConstantPool& constants)
+VirtualMachine::VirtualMachine(const std::vector<std::uint8_t>& bytecode, const ConstantPool& constants, std::uint16_t intVariableCount)
     : bytecode{ bytecode }
     , constants{ constants } {
+
+    localIntVariables.resize(intVariableCount);
 }
 
-void VirtualMachine::run(const std::vector<std::uint8_t>& bytecode, const ConstantPool& constants) {
-    VirtualMachine{ bytecode, constants }.run();
+void VirtualMachine::run(const std::vector<std::uint8_t>& bytecode, const ConstantPool& constants, std::uint16_t intVariableCount) {
+    VirtualMachine{ bytecode, constants, intVariableCount }.run();
 }
 
 void VirtualMachine::run() {
@@ -43,8 +46,8 @@ void VirtualMachine::run() {
         i += (this->*INSTRUCTIONS.at(bytecode[i]))(i);
     }
 
-    while (!stack.empty()) {
-        std::println("result: {}", popInt());
+    for (std::size_t i = 0; i < localIntVariables.size(); i++) {
+        std::println("variable {:>5} = {}", i, localIntVariables[i]);
     }
 }
 
@@ -54,13 +57,13 @@ std::size_t VirtualMachine::noInstruction(std::size_t i) {
 
 std::size_t VirtualMachine::loadConstant(std::size_t i) {
     // clang-format off
-    const std::uint16_t constantIndex = jxxu::bytesTo<std::uint16_t>({
+    const std::uint16_t index = jxxu::bytesTo<std::uint16_t>({
         bytecode[i + 1],
         bytecode[i + 2]
     });
     // clang-format on
 
-    const auto& constant = constants.get(constantIndex);
+    const auto& constant = constants.get(index);
     switch (constant.type) {
         case jxxu::ConstantType::NO_CONSTANT:
             break;
@@ -75,7 +78,7 @@ std::size_t VirtualMachine::loadConstant(std::size_t i) {
 std::size_t VirtualMachine::intAdd(std::size_t i) {
     std::int32_t b = popInt();
     std::int32_t a = popInt();
-    
+
     pushInt(a + b);
     return 1;
 }
@@ -83,7 +86,7 @@ std::size_t VirtualMachine::intAdd(std::size_t i) {
 std::size_t VirtualMachine::intSub(std::size_t i) {
     std::int32_t b = popInt();
     std::int32_t a = popInt();
-    
+
     pushInt(a - b);
     return 1;
 }
@@ -91,7 +94,7 @@ std::size_t VirtualMachine::intSub(std::size_t i) {
 std::size_t VirtualMachine::intMul(std::size_t i) {
     std::int32_t b = popInt();
     std::int32_t a = popInt();
-    
+
     pushInt(a * b);
     return 1;
 }
@@ -99,7 +102,7 @@ std::size_t VirtualMachine::intMul(std::size_t i) {
 std::size_t VirtualMachine::intDiv(std::size_t i) {
     std::int32_t b = popInt();
     std::int32_t a = popInt();
-    
+
     pushInt(a / b);
     return 1;
 }
@@ -107,6 +110,30 @@ std::size_t VirtualMachine::intDiv(std::size_t i) {
 std::size_t VirtualMachine::intNeg(std::size_t i) {
     pushInt(-popInt());
     return 1;
+}
+
+std::size_t VirtualMachine::intStore(std::size_t i) {
+    // clang-format off
+    const std::uint16_t index = jxxu::bytesTo<std::uint16_t>({
+        bytecode[i + 1],
+        bytecode[i + 2]
+    });
+    // clang-format on
+
+    localIntVariables[index] = popInt();
+    return 3;
+}
+
+std::size_t VirtualMachine::intLoad(std::size_t i) {
+    // clang-format off
+    const std::uint16_t index = jxxu::bytesTo<std::uint16_t>({
+        bytecode[i + 1],
+        bytecode[i + 2]
+    });
+    // clang-format on
+
+    pushInt(localIntVariables[index]);
+    return 3;
 }
 
 std::int32_t VirtualMachine::popInt() {

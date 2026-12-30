@@ -23,12 +23,14 @@ class VirtualMachine {
     static const std::size_t MAX_STACK_SIZE;
     std::stack<std::int32_t> stack;
 
+    std::vector<std::int32_t> localIntVariables;
+
     static const std::map<std::uint8_t, InstructionFunction> INSTRUCTIONS;
 
 public:
-    explicit VirtualMachine(const std::vector<std::uint8_t>&, const ConstantPool&);
+    explicit VirtualMachine(const std::vector<std::uint8_t>&, const ConstantPool&, std::uint16_t);
 
-    static void run(const std::vector<std::uint8_t>&, const ConstantPool&);
+    static void run(const std::vector<std::uint8_t>&, const ConstantPool&, std::uint16_t);
     void run();
 
 private:
@@ -39,6 +41,8 @@ private:
     std::size_t intMul(std::size_t);
     std::size_t intDiv(std::size_t);
     std::size_t intNeg(std::size_t);
+    std::size_t intStore(std::size_t);
+    std::size_t intLoad(std::size_t);
 
     std::int32_t popInt();
     void pushInt(std::int32_t);

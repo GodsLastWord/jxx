@@ -28,6 +28,13 @@ std::vector<std::uint8_t> parseBytecode(std::ifstream& file) {
     return bytecode;
 }
 
+std::uint16_t parseIntVariableCount(std::ifstream& file) {
+    std::uint8_t b1 = file.get();
+    std::uint8_t b2 = file.get();
+
+    return jxxu::bytesTo<std::uint16_t>({ b1, b2 });
+}
+
 int main(int argc, char* argv[]) {
 
     if (argc < 2) {
@@ -55,10 +62,11 @@ int main(int argc, char* argv[]) {
     file.seekg(jxxu::info::HEADER_SIZE, std::ios::beg);
 
     jxxvm::ConstantPool constants{ file };
+    std::uint16_t intVariableCount = parseIntVariableCount(file);
     auto bytecode = parseBytecode(file);
 
     try {
-        jxxvm::VirtualMachine::run(bytecode, constants);
+        jxxvm::VirtualMachine::run(bytecode, constants, intVariableCount);
     }
 
     catch (std::exception& e) {
