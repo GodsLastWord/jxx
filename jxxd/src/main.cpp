@@ -28,6 +28,10 @@ std::vector<jxxd::Constant> parseConstantPool(std::ifstream& file) {
     return constants;
 }
 
+void skipVariableCounts(std::ifstream& file) {
+    file.ignore(2);
+}
+
 void printConstantPool(const std::vector<jxxd::Constant>& constants) {
     std::println("-- Constant Pool --");
 
@@ -75,33 +79,53 @@ void printBytecode(const std::vector<std::uint8_t>& bytecode) {
                 std::println("NO_INSTRUCTION");
                 i++;
                 break;
+
             case jxxu::BytecodeInstruction::LOAD_CONSTANT:
                 std::println(
                     "LOAD_CONSTANT #{}",
-                    jxxu::bytesTo<std::uint16_t>({ bytecode[i + 1], bytecode[i + 2] })
-                );
+                    jxxu::bytesTo<std::uint16_t>({ bytecode[i + 1], bytecode[i + 2] }));
                 i += 3;
                 break;
+
             case jxxu::BytecodeInstruction::INT_ADD:
                 std::println("INT_ADD");
                 i++;
                 break;
+
             case jxxu::BytecodeInstruction::INT_SUB:
                 std::println("INT_SUB");
                 i++;
                 break;
+
             case jxxu::BytecodeInstruction::INT_MUL:
                 std::println("INT_MUL");
                 i++;
                 break;
+
             case jxxu::BytecodeInstruction::INT_DIV:
                 std::println("INT_DIV");
                 i++;
                 break;
+
             case jxxu::BytecodeInstruction::INT_NEG:
                 std::println("INT_NEG");
                 i++;
                 break;
+                
+            case jxxu::BytecodeInstruction::INT_STORE:
+                std::println(
+                    "INT_STORE {}",
+                    jxxu::bytesTo<std::uint16_t>({ bytecode[i + 1], bytecode[i + 2] }));
+                i += 3;
+                break;
+
+            case jxxu::BytecodeInstruction::INT_LOAD:
+                std::println(
+                    "INT_LOAD {}",
+                    jxxu::bytesTo<std::uint16_t>({ bytecode[i + 1], bytecode[i + 2] }));
+                i += 3;
+                break;
+
             default:
                 std::println("UNKNOWN");
                 i++;
@@ -137,6 +161,7 @@ int main(int argc, char* argv[]) {
 
     auto constants = parseConstantPool(file);
     printConstantPool(constants);
+    skipVariableCounts(file);
     printBytecode(parseBytecode(file));
 
     return 0;
