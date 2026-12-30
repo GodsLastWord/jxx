@@ -1,4 +1,5 @@
 #include "jxxc/local_variables.hpp"
+
 #include "jxxc/lexeme_pool.hpp"
 
 #include <algorithm>
@@ -6,15 +7,30 @@
 
 namespace jxxc {
 
-void LocalVariables::add(Token name, const ast::TypeName* type) {
-    current->variables.emplace_back(name, type);
+LocalVariables::LocalVariables(const TypePool& types)
+    : types{ types } {
 }
 
-bool LocalVariables::has(std::size_t name) {
+std::size_t LocalVariables::intVariableCount() const {
+    return intVariableCounter;
+}
+
+void LocalVariables::add(Token name, const ast::TypeName* type) {
+    std::uint16_t index{};
+
+    if (type->name.lexeme == types.get(TypePool::PredefinedType::INT)->name.lexeme) {
+        index = intVariableCounter;
+        intVariableCounter++;
+    }
+
+    current->variables.emplace_back(name, type, index);
+}
+
+bool LocalVariables::has(std::size_t name) const {
     return findVariable(name, current).has_value();
 }
 
-bool LocalVariables::hasWithinCurrent(std::size_t name) {
+bool LocalVariables::hasWithinCurrent(std::size_t name) const {
 
     // clang-format off
     auto it = std::find_if(
@@ -25,7 +41,7 @@ bool LocalVariables::hasWithinCurrent(std::size_t name) {
         }
     );
     // clang-format on
-    
+
     if (it != current->variables.end()) {
         return true;
     }
@@ -33,7 +49,7 @@ bool LocalVariables::hasWithinCurrent(std::size_t name) {
     return false;
 }
 
-auto LocalVariables::findVariable(std::size_t name) -> std::optional<Variable> {
+auto LocalVariables::findVariable(std::size_t name) const -> std::optional<Variable> {
     return findVariable(name, current);
 }
 
@@ -47,11 +63,31 @@ void LocalVariables::endScope() {
     current = current->parent;
 }
 
+void LocalVariables::goDownTo(std::size_t index) {
+    if (index >= current->scopes.size()) {
+        // clang-format off
+        throw std::runtime_error(
+            std::format(
+                "jxxc::LocalVariables::goDownTo: index >= current->scopes.size() ({} >= {})",
+                index,
+                current->scopes.size()
+            )
+        );
+        // clang-format on
+    }
+
+    current = current->scopes[index];
+}
+
+void LocalVariables::goUp() {
+    current = current->parent;
+}
+
 void LocalVariables::print(const LexemePool& lexemes) {
     print(global, lexemes);
 }
 
-auto LocalVariables::findVariable(std::size_t name, Scope* scope) -> std::optional<Variable> {
+auto LocalVariables::findVariable(std::size_t name, Scope* scope) const -> std::optional<Variable> {
     if (scope == nullptr) {
         return std::nullopt;
     }
@@ -65,7 +101,7 @@ auto LocalVariables::findVariable(std::size_t name, Scope* scope) -> std::option
         }
     );
     // clang-format on
-    
+
     if (it != scope->variables.end()) {
         return *it;
     }
