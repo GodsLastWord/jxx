@@ -59,8 +59,8 @@ int main(int argc, char* argv[]) {
     jxxc::LexemePool lexemes;
     jxxc::ConstantPool constants;
     jxxc::TypePool types;
+    jxxc::LocalVariables variables{ types };
     jxxc::ErrorFormatter errfmt{ source, lexemes };
-    jxxc::LocalVariables variables;
 
     auto tree = jxxc::Parser::parse({ source, errfmt, lexemes, constants, types, variables });
 
@@ -74,28 +74,46 @@ int main(int argc, char* argv[]) {
     std::println("--- VARIABLES ---");
     variables.print(lexemes);
 
-    // {
-    //     std::ofstream file{ fileName + ".bxx", std::ios::binary };
-    //
-    //     if (!file.is_open()) {
-    //         jxxc::ErrorFormatter::fatal("could not create `{}`", fileName + ".bxx");
-    //         return -1;
-    //     }
-    //
-    //     auto magicNumber = jxxu::bytesFrom(jxxu::info::MAGIC_NUMBER);
-    //     auto majorVersion = jxxu::bytesFrom(jxxu::info::MAJOR_VERSION);
-    //     auto minorVersion = jxxu::bytesFrom(jxxu::info::MINOR_VERSION);
-    //     std::vector<std::uint8_t> constantPoolBytecode = compileConstantPool(constants, lexemes);
-    //     std::vector<std::uint8_t> bytecode = jxxc::visitor::StatementCompiler::compile(*tree, constants, lexemes, errfmt);
-    //     auto bytecodeSize = jxxu::bytesFrom<std::uint32_t>(bytecode.size());
-    //
-    //     file.write(reinterpret_cast<const char*>(magicNumber.data()), magicNumber.size());                   // magic number
-    //     file.write(reinterpret_cast<const char*>(majorVersion.data()), majorVersion.size());                 // major version
-    //     file.write(reinterpret_cast<const char*>(minorVersion.data()), minorVersion.size());                 // minor version
-    //     file.write(reinterpret_cast<const char*>(constantPoolBytecode.data()), constantPoolBytecode.size()); // constant pool (size is added in compileConstantPool)
-    //     file.write(reinterpret_cast<const char*>(bytecodeSize.data()), bytecodeSize.size());                 // bytecode size
-    //     file.write(reinterpret_cast<const char*>(bytecode.data()), bytecode.size());                         // bytecode
-    // }
+    {
+        std::ofstream file{ fileName + ".bxx", std::ios::binary };
+
+        if (!file.is_open()) {
+            jxxc::ErrorFormatter::fatal("could not create `{}`", fileName + ".bxx");
+            return -1;
+        }
+
+        // COMPILING
+        // header
+        auto magicNumber = jxxu::bytesFrom(jxxu::info::MAGIC_NUMBER); 
+        auto majorVersion = jxxu::bytesFrom(jxxu::info::MAJOR_VERSION);
+        auto minorVersion = jxxu::bytesFrom(jxxu::info::MINOR_VERSION);
+
+        // constant pool
+        std::vector<std::uint8_t> constantPoolBytecode = compileConstantPool(constants, lexemes);
+
+        // int variable count
+        auto intVariableCount = jxxu::bytesFrom<std::uint16_t>(variables.intVariableCount());
+
+        // bytecode
+        std::vector<std::uint8_t> bytecode = jxxc::visitor::StatementCompiler::compile(*tree, constants, variables, lexemes, errfmt);
+        auto bytecodeSize = jxxu::bytesFrom<std::uint32_t>(bytecode.size());
+
+        // WRITING
+        // header
+        file.write(reinterpret_cast<const char*>(magicNumber.data()), magicNumber.size());                   // magic number
+        file.write(reinterpret_cast<const char*>(majorVersion.data()), majorVersion.size());                 // major version
+        file.write(reinterpret_cast<const char*>(minorVersion.data()), minorVersion.size());                 // minor version
+
+        // constant pool
+        file.write(reinterpret_cast<const char*>(constantPoolBytecode.data()), constantPoolBytecode.size()); // constant pool (size is added in compileConstantPool)
+
+        // int variable count
+        file.write(reinterpret_cast<const char*>(intVariableCount.data()), intVariableCount.size());
+
+        // bytecode
+        file.write(reinterpret_cast<const char*>(bytecodeSize.data()), bytecodeSize.size());                 // bytecode size
+        file.write(reinterpret_cast<const char*>(bytecode.data()), bytecode.size());                         // bytecode
+    }
 
     return 0;
 }
