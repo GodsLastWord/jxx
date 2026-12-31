@@ -38,31 +38,25 @@ void StatementCompiler::visit(const ast::ExpressionStatement& stmt) {
 void StatementCompiler::visit(const ast::BlockStatement& stmt) {
     std::size_t currentIndex = currentSubscopeIndex;
 
-    if (makeScope) {
-        variables.goDownTo(currentSubscopeIndex);
-        currentSubscopeIndex = 0;
-    }
+    variables.goDownTo(currentSubscopeIndex);
+    currentSubscopeIndex = 0;
 
     for (ast::Statement* s : stmt.statements) {
         s->accept(*this);
     }
 
-    if (makeScope) {
-        variables.goUp();
-        currentSubscopeIndex = currentIndex + 1;
-    }
+    variables.goUp();
+    currentSubscopeIndex = currentIndex + 1;
 }
 
 void StatementCompiler::visit(const ast::IfStatement& stmt) {
-    std::size_t currentIndex = currentSubscopeIndex;
     variables.goDownTo(currentSubscopeIndex);
-    currentSubscopeIndex = 0;
 
     auto conditionBytecode = compileExpression(*stmt.condition);
-    auto bodyBytecode = compileStatement(*stmt.thenBody, false);
+    auto bodyBytecode = compileStatement(*stmt.thenBody);
 
     variables.goUp();
-    currentSubscopeIndex = currentIndex + 1;
+    currentSubscopeIndex += 1;
 
     append(conditionBytecode);
 
@@ -76,10 +70,7 @@ void StatementCompiler::visit(const ast::IfElseStatement& stmt) {
     variables.goDownTo(currentSubscopeIndex);
 
     auto condition = compileExpression(*stmt.condition);
-    auto thenBody = compileStatement(*stmt.thenBody, false);
-
-    variables.goUp();
-    currentSubscopeIndex += 1;
+    auto thenBody = compileStatement(*stmt.thenBody);
 
     append(condition);
 
@@ -89,9 +80,7 @@ void StatementCompiler::visit(const ast::IfElseStatement& stmt) {
 
     append(thenBody);
 
-    variables.goDownTo(currentSubscopeIndex);
-
-    auto elseBody = compileStatement(*stmt.elseBody, false);
+    auto elseBody = compileStatement(*stmt.elseBody);
 
     variables.goUp();
     currentSubscopeIndex += 1;
@@ -106,7 +95,7 @@ void StatementCompiler::visit(const ast::WhileStatement& stmt) {
     variables.goDownTo(currentSubscopeIndex);
 
     auto condition = compileExpression(*stmt.condition);
-    auto body = compileStatement(*stmt.body, false);
+    auto body = compileStatement(*stmt.body);
 
     variables.goUp();
     currentSubscopeIndex += 1;
@@ -131,9 +120,8 @@ auto StatementCompiler::compileExpression(const ast::Expression& expr) -> std::v
     return ExpressionCompiler::compile(expr, constants, variables, lexemes, errfmt);
 }
 
-auto StatementCompiler::compileStatement(const ast::Statement& stmt, bool makeScope) -> std::vector<std::uint8_t> {
+auto StatementCompiler::compileStatement(const ast::Statement& stmt) -> std::vector<std::uint8_t> {
     StatementCompiler compiler{ constants, variables, lexemes, errfmt };
-    compiler.makeScope = makeScope;
     compiler.visit(stmt);
     return compiler.bytecode;
 }
