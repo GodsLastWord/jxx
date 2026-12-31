@@ -37,7 +37,7 @@ std::vector<std::uint8_t> compileConstantPool(const jxxc::ConstantPool& constant
     return bytecode;
 }
 
-int main(int argc, char* argv[]) {
+int main(int argc, char* argv[]) try {
 
     if (argc < 2) {
         jxxc::ErrorFormatter::fatal("no input files");
@@ -78,8 +78,8 @@ int main(int argc, char* argv[]) {
         std::ofstream file{ fileName + ".bxx", std::ios::binary };
 
         if (!file.is_open()) {
-            jxxc::ErrorFormatter::fatal("could not create `{}`", fileName + ".bxx");
-            return -1;
+            jxxc::ErrorFormatter::fatal("could not create `{}.bxx`", fileName);
+            return 1;
         }
 
         // COMPILING
@@ -116,4 +116,9 @@ int main(int argc, char* argv[]) {
     }
 
     return 0;
+}
+
+catch (std::exception& e) {
+    std::println("exception was thrown: {}", e.what());
+    return 1;
 }
