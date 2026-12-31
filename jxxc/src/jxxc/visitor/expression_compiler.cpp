@@ -65,6 +65,36 @@ void ExpressionCompiler::visit(const ast::BinaryExpression& expr) {
         case Token::Kind::SLASH:
             emitByte(jxxu::BytecodeInstruction::INT_DIV);
             break;
+        case Token::Kind::LESS_THAN:
+            emitByte(jxxu::BytecodeInstruction::INT_LT);
+            break;
+        case Token::Kind::GREATER_THAN:
+            emitByte(jxxu::BytecodeInstruction::INT_GT);
+            break;
+        case Token::Kind::LESS_THAN_OR_EQUAL:
+            emitByte(jxxu::BytecodeInstruction::INT_GT);
+            emitByte(jxxu::BytecodeInstruction::INT_NOT);
+            break;
+        case Token::Kind::GREATER_THAN_OR_EQUAL:
+            emitByte(jxxu::BytecodeInstruction::INT_LT);
+            emitByte(jxxu::BytecodeInstruction::INT_NOT);
+            break;
+        case Token::Kind::NOT:
+            emitByte(jxxu::BytecodeInstruction::INT_NOT);
+            break;
+        case Token::Kind::EQUAL:
+            emitByte(jxxu::BytecodeInstruction::INT_EQ);
+            break;
+        case Token::Kind::NOT_EQUAL:
+            emitByte(jxxu::BytecodeInstruction::INT_EQ);
+            emitByte(jxxu::BytecodeInstruction::INT_NOT);
+            break;
+        case Token::Kind::AND:
+            emitByte(jxxu::BytecodeInstruction::INT_AND);
+            break;
+        case Token::Kind::OR:
+            emitByte(jxxu::BytecodeInstruction::INT_OR);
+            break;
         default:
             errfmt.fatal(expr.operation, "unknown kind `{}` of operation to compile", int(expr.operation.kind));
             return;
