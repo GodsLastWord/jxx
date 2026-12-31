@@ -37,6 +37,7 @@ public:
     void visit(const ast::ExpressionStatement&) override;
     void visit(const ast::BlockStatement&) override;
     void visit(const ast::IfStatement&) override;
+    void visit(const ast::IfElseStatement&) override;
 
     void visit(const ast::Type&) override;
     void visit(const ast::TypeName&) override;

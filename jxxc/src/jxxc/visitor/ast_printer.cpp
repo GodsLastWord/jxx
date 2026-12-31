@@ -94,6 +94,18 @@ void ASTPrinter::visit(const ast::IfStatement& stmt) {
     print(")");
 }
 
+void ASTPrinter::visit(const ast::IfElseStatement& stmt) {
+    print("(if");
+
+    tabDepth++;
+    stmt.condition->accept(*this);
+    stmt.thenBody->accept(*this);
+    stmt.elseBody->accept(*this);
+    tabDepth--;
+
+    print(")");
+}
+
 void ASTPrinter::visit(const ast::Type& type) {
     type.accept(*this);
 }
