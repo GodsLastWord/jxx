@@ -96,7 +96,7 @@ void printBytecode(const std::vector<std::uint8_t>& bytecode) {
 
             case jxxu::BytecodeInstruction::JUMP_IF_FALSE:
                 std::println(
-                    "JUMP_IF_TRUE {}:",
+                    "JUMP_IF_FALSE {}:",
                     i + 2 + jxxu::bytesTo<std::uint16_t>({ bytecode[i + 1], bytecode[i + 2] }));
                 i += 3;
                 break;
