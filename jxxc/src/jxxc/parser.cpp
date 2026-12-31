@@ -178,7 +178,7 @@ auto Parser::parseStatement() -> ast::Statement* {
 }
 
 auto Parser::parseBlockStatement() -> ast::Statement* {
-    advance(); // skip `{`
+    consume({ Token::Kind::L_CURLY }, "`{` to begin a block");
 
     std::vector<ast::Statement*> statements;
     while (!checkCurrent({ Token::Kind::R_CURLY, Token::Kind::_EOF })) {
