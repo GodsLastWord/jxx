@@ -72,6 +72,35 @@ void StatementCompiler::visit(const ast::IfStatement& stmt) {
     append(bodyBytecode);
 }
 
+void StatementCompiler::visit(const ast::IfElseStatement& stmt) {
+    variables.goDownTo(currentSubscopeIndex);
+
+    auto conditionBytecode = compileExpression(*stmt.condition);
+    auto thenBody = compileStatement(*stmt.thenBody, false);
+
+    variables.goUp();
+    currentSubscopeIndex += 1;
+
+    append(conditionBytecode);
+
+    emitByte(jxxu::BytecodeInstruction::JUMP_IF_FALSE);
+    emit2SignedBytes(std::uint16_t(thenBody.size()));
+
+    append(thenBody);
+
+    variables.goDownTo(currentSubscopeIndex);
+
+    auto elseBody = compileStatement(*stmt.elseBody, false);
+
+    variables.goUp();
+    currentSubscopeIndex += 1;
+
+    emitByte(jxxu::BytecodeInstruction::JUMP);
+    emit2SignedBytes(std::uint16_t(elseBody.size()));
+
+    append(elseBody);
+}
+
 auto StatementCompiler::compileExpression(const ast::Expression& expr) -> std::vector<std::uint8_t> {
     return ExpressionCompiler::compile(expr, constants, variables, lexemes, errfmt);
 }
