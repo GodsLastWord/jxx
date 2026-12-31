@@ -15,7 +15,7 @@ struct BytecodeInstruction {
         LOAD_CONSTANT,
 
         JUMP,
-        JUMP_IF_FLASE,
+        JUMP_IF_FALSE,
 
         INT_ADD,
         INT_SUB,
