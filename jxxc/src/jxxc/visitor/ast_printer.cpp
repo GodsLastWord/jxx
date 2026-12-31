@@ -106,6 +106,17 @@ void ASTPrinter::visit(const ast::IfElseStatement& stmt) {
     print(")");
 }
 
+void ASTPrinter::visit(const ast::WhileStatement& stmt) {
+    print("(while");
+
+    tabDepth++;
+    stmt.condition->accept(*this);
+    stmt.body->accept(*this);
+    tabDepth--;
+
+    print(")");
+}
+
 void ASTPrinter::visit(const ast::Type& type) {
     type.accept(*this);
 }

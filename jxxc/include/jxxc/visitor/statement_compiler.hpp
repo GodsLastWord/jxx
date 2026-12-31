@@ -35,6 +35,7 @@ private:
     void visit(const ast::BlockStatement&) override;
     void visit(const ast::IfStatement&) override;
     void visit(const ast::IfElseStatement&) override;
+    void visit(const ast::WhileStatement&) override;
 
     auto compileExpression(const ast::Expression&) -> std::vector<std::uint8_t>;
     auto compileStatement(const ast::Statement&, bool) -> std::vector<std::uint8_t>;

@@ -75,16 +75,16 @@ void StatementCompiler::visit(const ast::IfStatement& stmt) {
 void StatementCompiler::visit(const ast::IfElseStatement& stmt) {
     variables.goDownTo(currentSubscopeIndex);
 
-    auto conditionBytecode = compileExpression(*stmt.condition);
+    auto condition = compileExpression(*stmt.condition);
     auto thenBody = compileStatement(*stmt.thenBody, false);
 
     variables.goUp();
     currentSubscopeIndex += 1;
 
-    append(conditionBytecode);
+    append(condition);
 
     emitByte(jxxu::BytecodeInstruction::JUMP_IF_FALSE);
-    // there is `+ 3` becuase we append also `JUMP` + index which is equal to 3 bytes, so `thenBody` becomes 3 bytes longer
+    // there is `+ 3` becuase we append `JUMP` + index to `elseBody, so `thenBody` becomes 3 bytes longer
     emit2SignedBytes(std::uint16_t(thenBody.size()) + 3);
 
     append(thenBody);
@@ -100,6 +100,31 @@ void StatementCompiler::visit(const ast::IfElseStatement& stmt) {
     emit2SignedBytes(std::uint16_t(elseBody.size()));
 
     append(elseBody);
+}
+
+void StatementCompiler::visit(const ast::WhileStatement& stmt) {
+    variables.goDownTo(currentSubscopeIndex);
+
+    auto condition = compileExpression(*stmt.condition);
+    auto body = compileStatement(*stmt.body, false);
+
+    variables.goUp();
+    currentSubscopeIndex += 1;
+
+    append(condition);
+    emitByte(jxxu::BytecodeInstruction::JUMP_IF_FALSE);
+    // there's `+ 3` because of exactly the same thing as for `IfElseStatement`
+    // `body` becomes 3 bytes longer because of `JUMP index` at its end
+    // so we need this `JUMP_IF_FALSE` index to jump over body + those 3 bytes
+    emit2SignedBytes(std::int16_t(body.size()) + 3);
+    append(body);
+    emitByte(jxxu::BytecodeInstruction::JUMP);
+    // almost the same reason
+    // we add `JUMP_IF_FALSE index` at the end of the condition
+    // so we can skip the body when the condition is false
+    // but to keep looping we need to recalculate the condition again after finishing the body
+    // but since we add `JUMP_IF_FALSE index` we need to jump back extra 3 bytes
+    emit2SignedBytes(-std::int16_t(condition.size() + 3 + body.size()));
 }
 
 auto StatementCompiler::compileExpression(const ast::Expression& expr) -> std::vector<std::uint8_t> {
