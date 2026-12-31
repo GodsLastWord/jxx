@@ -154,8 +154,16 @@ auto Parser::assign(ast::Expression* expr) -> ast::Expression* {
 auto Parser::parseStatement() -> ast::Statement* {
 
     switch (currentToken.kind) {
-        case Token::Kind::L_CURLY:
-            return parseBlockStatement();
+        case Token::Kind::L_CURLY: {
+            context.variables.beginScope();
+
+            auto block = parseBlockStatement();
+
+            context.variables.endScope();
+            return block;
+        }
+        case Token::Kind::IF:
+            return parseIfStatement();
         default:
             break;
     }
@@ -170,9 +178,7 @@ auto Parser::parseStatement() -> ast::Statement* {
 }
 
 auto Parser::parseBlockStatement() -> ast::Statement* {
-    context.variables.beginScope();
-
-    advance();
+    advance(); // skip `{`
 
     std::vector<ast::Statement*> statements;
     while (!checkCurrent({ Token::Kind::R_CURLY, Token::Kind::_EOF })) {
@@ -181,8 +187,21 @@ auto Parser::parseBlockStatement() -> ast::Statement* {
 
     consume({ Token::Kind::R_CURLY }, "`}`");
 
-    context.variables.endScope();
     return new ast::BlockStatement{ std::move(statements) };
+}
+
+auto Parser::parseIfStatement() -> ast::Statement* {
+    advance(); // skip `if`
+    context.variables.beginScope();
+
+    consume({ Token::Kind::L_ROUND }, "`(` to begin a condition");
+    auto condition = parseEitherExpression();
+    consume({ Token::Kind::R_ROUND }, "`)` to end a condition");
+
+    auto thenBody = parseBlockStatement();
+
+    context.variables.endScope();
+    return new ast::IfStatement{ condition, thenBody };
 }
 
 auto Parser::parseType() -> ast::TypeName* {
