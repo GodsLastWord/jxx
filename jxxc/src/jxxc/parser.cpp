@@ -201,7 +201,18 @@ auto Parser::parseIfStatement() -> ast::Statement* {
     auto thenBody = parseBlockStatement();
 
     context.variables.endScope();
-    return new ast::IfStatement{ condition, thenBody };
+
+    if (!checkCurrent({ Token::Kind::ELSE })) {
+        return new ast::IfStatement{ condition, thenBody };
+    }
+
+    advance(); // skip `else`
+    context.variables.beginScope();
+
+    auto elseBody = parseBlockStatement();
+
+    context.variables.endScope();
+    return new ast::IfElseStatement{ condition, thenBody, elseBody };
 }
 
 auto Parser::parseType() -> ast::TypeName* {
