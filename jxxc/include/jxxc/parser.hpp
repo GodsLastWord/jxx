@@ -34,6 +34,10 @@ class Parser {
         enum : int {
             NONE,
             ASSIGNMENT,
+            LOGICAL_OR,
+            LOGICAL_AND,
+            EQUALITY,
+            COMPARISON,
             ADDITIVE,
             MULTIPLICATIVE,
             UNARY,

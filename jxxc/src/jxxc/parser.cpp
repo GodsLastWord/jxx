@@ -10,14 +10,23 @@
 namespace jxxc {
 
 std::map<Token::Kind, Parser::ParseRule> Parser::PARSE_RULES{
-    { Token::Kind::INT_LITERAL, { Precedence::NONE, &Parser::literal, nullptr }           },
-    { Token::Kind::IDENTIFIER,  { Precedence::NONE, &Parser::variable, nullptr }          },
-    { Token::Kind::PLUS,        { Precedence::ADDITIVE, &Parser::unary, &Parser::binary } },
-    { Token::Kind::MINUS,       { Precedence::ADDITIVE, &Parser::unary, &Parser::binary } },
-    { Token::Kind::STAR,        { Precedence::MULTIPLICATIVE, nullptr, &Parser::binary }  },
-    { Token::Kind::SLASH,       { Precedence::MULTIPLICATIVE, nullptr, &Parser::binary }  },
-    { Token::Kind::ASSIGN,      { Precedence::ASSIGNMENT, nullptr, &Parser::assign }      },
-    { Token::Kind::L_ROUND,     { Precedence::NONE, &Parser::brackets, nullptr }          },
+    { Token::Kind::INT_LITERAL,           { Precedence::NONE, &Parser::literal, nullptr }           },
+    { Token::Kind::IDENTIFIER,            { Precedence::NONE, &Parser::variable, nullptr }          },
+    { Token::Kind::PLUS,                  { Precedence::ADDITIVE, &Parser::unary, &Parser::binary } },
+    { Token::Kind::MINUS,                 { Precedence::ADDITIVE, &Parser::unary, &Parser::binary } },
+    { Token::Kind::STAR,                  { Precedence::MULTIPLICATIVE, nullptr, &Parser::binary }  },
+    { Token::Kind::SLASH,                 { Precedence::MULTIPLICATIVE, nullptr, &Parser::binary }  },
+    { Token::Kind::ASSIGN,                { Precedence::ASSIGNMENT, nullptr, &Parser::assign }      },
+    { Token::Kind::LESS_THAN,             { Precedence::COMPARISON, nullptr, &Parser::binary }      },
+    { Token::Kind::GREATER_THAN,          { Precedence::COMPARISON, nullptr, &Parser::binary }      },
+    { Token::Kind::LESS_THAN_OR_EQUAL,    { Precedence::COMPARISON, nullptr, &Parser::binary }      },
+    { Token::Kind::GREATER_THAN_OR_EQUAL, { Precedence::COMPARISON, nullptr, &Parser::binary }      },
+    { Token::Kind::NOT,                   { Precedence::UNARY, &Parser::unary, nullptr }            },
+    { Token::Kind::EQUAL,                 { Precedence::EQUALITY, nullptr, &Parser::binary }        },
+    { Token::Kind::NOT_EQUAL,             { Precedence::EQUALITY, nullptr, &Parser::binary }        },
+    { Token::Kind::AND,                   { Precedence::LOGICAL_AND, nullptr, &Parser::binary }     },
+    { Token::Kind::OR,                    { Precedence::LOGICAL_OR, nullptr, &Parser::binary }      },
+    { Token::Kind::L_ROUND,               { Precedence::NONE, &Parser::brackets, nullptr }          },
 };
 
 Parser::Parser(ParserContext context)
