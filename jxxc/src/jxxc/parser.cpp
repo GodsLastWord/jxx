@@ -209,7 +209,14 @@ auto Parser::parseIfStatement() -> ast::Statement* {
     advance(); // skip `else`
     context.variables.beginScope();
 
-    auto elseBody = parseBlockStatement();
+    ast::Statement* elseBody;
+    if (checkCurrent({ Token::Kind::IF })) {
+        elseBody = parseIfStatement();
+    }
+
+    else {
+        elseBody = parseBlockStatement();
+    }
 
     context.variables.endScope();
     return new ast::IfElseStatement{ condition, thenBody, elseBody };
