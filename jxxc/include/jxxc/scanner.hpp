@@ -23,7 +23,7 @@ class Scanner {
         SEPARATOR,
     };
 
-    static const std::map<std::string, Token::Kind> BRACKTES;
+    static const std::map<std::string, Token::Kind> BRACKETS;
     static const std::map<std::string, Token::Kind> OPERATORS;
     static const std::map<std::string, Token::Kind> SEPARATORS;
     static const std::map<std::string, Token::Kind> KEYWORDS;
@@ -49,9 +49,12 @@ private:
     static bool isDigit(int);
     static bool isLetter(int);
     static bool isLetterOrDigit(int);
-    static bool isBracket(int);
-    static bool isOperator(int);
-    static bool isSeparator(int);
+    static bool startsBracket(int);
+    static bool startsBracket(const std::string&);
+    static bool startsOperator(int);
+    static bool startsOperator(const std::string&);
+    static bool startsSeparator(int);
+    static bool startsSeparator(const std::string&);
     static bool isKeyword(const std::string&);
 
     static bool isErrorToken(const Token&);

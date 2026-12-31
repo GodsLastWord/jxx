@@ -5,7 +5,7 @@
 
 namespace jxxc {
 
-const std::map<std::string, Token::Kind> Scanner::BRACKTES{
+const std::map<std::string, Token::Kind> Scanner::BRACKETS{
     { "(", Token::Kind::L_ROUND },
     { ")", Token::Kind::R_ROUND },
     { "{", Token::Kind::L_CURLY },
@@ -13,11 +13,20 @@ const std::map<std::string, Token::Kind> Scanner::BRACKTES{
 };
 
 const std::map<std::string, Token::Kind> Scanner::OPERATORS{
-    { "+", Token::Kind::PLUS  },
-    { "-", Token::Kind::MINUS },
-    { "*", Token::Kind::STAR  },
-    { "/", Token::Kind::SLASH },
-    { "=", Token::Kind::ASSIGN },
+    { "+",  Token::Kind::PLUS                  },
+    { "-",  Token::Kind::MINUS                 },
+    { "*",  Token::Kind::STAR                  },
+    { "/",  Token::Kind::SLASH                 },
+    { "=",  Token::Kind::ASSIGN                },
+    { "<",  Token::Kind::LESS_THAN             },
+    { ">",  Token::Kind::GREATER_THAN          },
+    { "<=", Token::Kind::LESS_THAN_OR_EQUAL    },
+    { ">=", Token::Kind::GREATER_THAN_OR_EQUAL },
+    { "!",  Token::Kind::NOT                   },
+    { "==", Token::Kind::EQUAL                 },
+    { "!=", Token::Kind::NOT_EQUAL             },
+    { "&&", Token::Kind::AND                   },
+    { "||", Token::Kind::OR                    },
 };
 
 const std::map<std::string, Token::Kind> Scanner::SEPARATORS{
@@ -26,6 +35,8 @@ const std::map<std::string, Token::Kind> Scanner::SEPARATORS{
 
 const std::map<std::string, Token::Kind> Scanner::KEYWORDS{
     { "int", Token::Kind::INT },
+    { "and", Token::Kind::AND },
+    { "or",  Token::Kind::OR  },
 };
 
 Scanner::Scanner(SourceText& source, LexemePool& lexemes, ErrorFormatter& errfmt)
@@ -92,15 +103,15 @@ auto Scanner::getState(int c) -> State {
         return State::NUMBER;
     }
 
-    if (isBracket(c)) {
+    if (startsBracket(c)) {
         return State::BRACKET;
     }
 
-    if (isOperator(c)) {
+    if (startsOperator(c)) {
         return State::OPERATOR;
     }
 
-    if (isSeparator(c)) {
+    if (startsSeparator(c)) {
         return State::SEPARATOR;
     }
 
@@ -127,16 +138,52 @@ bool Scanner::isLetterOrDigit(int c) {
     return isLetter(c) || isDigit(c);
 }
 
-bool Scanner::isBracket(int c) {
-    return BRACKTES.contains(std::string(1, char(c)));
+bool Scanner::startsBracket(int c) {
+    // clang-format off
+    return std::find_if(BRACKETS.begin(), BRACKETS.end(), [c](auto& p) -> bool {
+        return p.first[0] == char(c);
+    }) != BRACKETS.end();
+    // clang-format on
 }
 
-bool Scanner::isOperator(int c) {
-    return OPERATORS.contains(std::string(1, char(c)));
+bool Scanner::startsBracket(const std::string& s) {
+    // clang-format off
+    return std::find_if(BRACKETS.begin(), BRACKETS.end(), [&s](auto& p) -> bool {
+        return p.first.starts_with(s);
+    }) != BRACKETS.end();
+    // clang-format on
 }
 
-bool Scanner::isSeparator(int c) {
-    return SEPARATORS.contains(std::string(1, char(c)));
+bool Scanner::startsOperator(int c) {
+    // clang-format off
+    return std::find_if(OPERATORS.begin(), OPERATORS.end(), [c](auto& p) -> bool {
+        return p.first[0] == char(c);
+    }) != OPERATORS.end();
+    // clang-format on
+}
+
+bool Scanner::startsOperator(const std::string& s) {
+    // clang-format off
+    return std::find_if(OPERATORS.begin(), OPERATORS.end(), [&s](auto& p) -> bool {
+        return p.first.starts_with(s);
+    }) != OPERATORS.end();
+    // clang-format on
+}
+
+bool Scanner::startsSeparator(int c) {
+    // clang-format off
+    return std::find_if(SEPARATORS.begin(), SEPARATORS.end(), [c](auto& p) -> bool {
+        return p.first[0] == char(c);
+    }) != SEPARATORS.end();
+    // clang-format on
+}
+
+bool Scanner::startsSeparator(const std::string& s) {
+    // clang-format off
+    return std::find_if(SEPARATORS.begin(), SEPARATORS.end(), [&s](auto& p) -> bool {
+        return p.first.starts_with(s);
+    }) != SEPARATORS.end();
+    // clang-format on
 }
 
 bool Scanner::isKeyword(const std::string& s) {
@@ -196,13 +243,13 @@ Token Scanner::scanBracket() {
     for (int c = peek();; c = advance()) {
         lexeme += char(c);
 
-        if (!BRACKTES.contains(lexeme)) {
+        if (!startsBracket(lexeme)) {
             lexeme.pop_back();
             break;
         }
     }
 
-    return { BRACKTES.at(lexeme), lexemes.add(lexeme), startingPosition };
+    return { BRACKETS.at(lexeme), lexemes.add(lexeme), startingPosition };
 }
 
 Token Scanner::scanOperator() {
@@ -212,7 +259,7 @@ Token Scanner::scanOperator() {
     for (int c = peek();; c = advance()) {
         lexeme += char(c);
 
-        if (!OPERATORS.contains(lexeme)) {
+        if (!startsOperator(lexeme)) {
             lexeme.pop_back();
             break;
         }
@@ -228,7 +275,7 @@ Token Scanner::scanSeparator() {
     for (int c = peek();; c = advance()) {
         lexeme += char(c);
 
-        if (!SEPARATORS.contains(lexeme)) {
+        if (!startsSeparator(lexeme)) {
             lexeme.pop_back();
             break;
         }
