@@ -111,6 +111,36 @@ void printBytecode(const std::vector<std::uint8_t>& bytecode) {
                 std::println("INT_NEG");
                 i++;
                 break;
+
+            case jxxu::BytecodeInstruction::INT_LT:
+                std::println("INT_LT");
+                i++;
+                break;
+                
+            case jxxu::BytecodeInstruction::INT_GT:
+                std::println("INT_GT");
+                i++;
+                break;
+                
+            case jxxu::BytecodeInstruction::INT_EQ:
+                std::println("INT_EQ");
+                i++;
+                break;
+                
+            case jxxu::BytecodeInstruction::INT_NOT:
+                std::println("INT_NOT");
+                i++;
+                break;
+                
+            case jxxu::BytecodeInstruction::INT_AND:
+                std::println("INT_AND");
+                i++;
+                break;
+
+            case jxxu::BytecodeInstruction::INT_OR:
+                std::println("INT_OR");
+                i++;
+                break;
                 
             case jxxu::BytecodeInstruction::INT_STORE:
                 std::println(
