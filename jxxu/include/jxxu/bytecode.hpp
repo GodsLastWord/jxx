@@ -19,6 +19,12 @@ struct BytecodeInstruction {
         INT_MUL,
         INT_DIV,
         INT_NEG,
+        INT_LT,
+        INT_GT,
+        INT_EQ,
+        INT_NOT,
+        INT_AND,
+        INT_OR,
         INT_STORE,
         INT_LOAD,
     };
