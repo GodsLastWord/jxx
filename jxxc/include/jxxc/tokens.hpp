@@ -40,6 +40,17 @@ struct Token {
 
         ASSIGN,
 
+        LESS_THAN,
+        GREATER_THAN,
+        LESS_THAN_OR_EQUAL,
+        GREATER_THAN_OR_EQUAL,
+        NOT,
+        EQUAL,
+        NOT_EQUAL,
+
+        AND,
+        OR,
+
         SEMICOLON,
 
         L_ROUND,
