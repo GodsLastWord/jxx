@@ -36,6 +36,8 @@ public:
 private:
     std::size_t noInstruction(std::size_t);
     std::size_t loadConstant(std::size_t);
+    std::size_t jump(std::size_t);
+    std::size_t jumpIfFalse(std::size_t);
     std::size_t intAdd(std::size_t);
     std::size_t intSub(std::size_t);
     std::size_t intMul(std::size_t);

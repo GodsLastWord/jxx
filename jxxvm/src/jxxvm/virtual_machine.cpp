@@ -20,6 +20,8 @@ const std::size_t VirtualMachine::MAX_STACK_SIZE{ 1024 };
 const std::map<std::uint8_t, InstructionFunction> VirtualMachine::INSTRUCTIONS{
     { BI::NO_INSTRUCTION, &VirtualMachine::noInstruction },
     { BI::LOAD_CONSTANT,  &VirtualMachine::loadConstant  },
+    { BI::JUMP,           &VirtualMachine::jump          },
+    { BI::JUMP_IF_FALSE,   &VirtualMachine::jumpIfFalse  },
     { BI::INT_ADD,        &VirtualMachine::intAdd        },
     { BI::INT_SUB,        &VirtualMachine::intSub        },
     { BI::INT_MUL,        &VirtualMachine::intMul        },
@@ -49,7 +51,7 @@ void VirtualMachine::run(const std::vector<std::uint8_t>& bytecode, const Consta
 void VirtualMachine::run() {
 
     for (std::size_t i = 0; i < bytecode.size();) {
-        i += (this->*INSTRUCTIONS.at(bytecode[i]))(i);
+        i = (this->*INSTRUCTIONS.at(bytecode[i]))(i);
     }
 
     for (std::size_t i = 0; i < localIntVariables.size(); i++) {
@@ -58,7 +60,7 @@ void VirtualMachine::run() {
 }
 
 std::size_t VirtualMachine::noInstruction(std::size_t i) {
-    return 1;
+    return i + 1;
 }
 
 std::size_t VirtualMachine::loadConstant(std::size_t i) {
@@ -78,7 +80,21 @@ std::size_t VirtualMachine::loadConstant(std::size_t i) {
             break;
     }
 
-    return 3;
+    return i + 3;
+}
+
+std::size_t VirtualMachine::jump(std::size_t i) {
+    return i + jxxu::bytesTo<std::int16_t>({ bytecode[i + 1], bytecode[i + 2] });
+}
+
+std::size_t VirtualMachine::jumpIfFalse(std::size_t i) {
+    std::int32_t condition = popInt();
+
+    if (!condition) {
+        return i + jxxu::bytesTo<std::int16_t>({ bytecode[i + 1], bytecode[i + 2] });
+    }
+
+    return i + 3;
 }
 
 std::size_t VirtualMachine::intAdd(std::size_t i) {
@@ -86,7 +102,7 @@ std::size_t VirtualMachine::intAdd(std::size_t i) {
     std::int32_t a = popInt();
 
     pushInt(a + b);
-    return 1;
+    return i + 1;
 }
 
 std::size_t VirtualMachine::intSub(std::size_t i) {
@@ -94,7 +110,7 @@ std::size_t VirtualMachine::intSub(std::size_t i) {
     std::int32_t a = popInt();
 
     pushInt(a - b);
-    return 1;
+    return i + 1;
 }
 
 std::size_t VirtualMachine::intMul(std::size_t i) {
@@ -102,7 +118,7 @@ std::size_t VirtualMachine::intMul(std::size_t i) {
     std::int32_t a = popInt();
 
     pushInt(a * b);
-    return 1;
+    return i + 1;
 }
 
 std::size_t VirtualMachine::intDiv(std::size_t i) {
@@ -110,12 +126,12 @@ std::size_t VirtualMachine::intDiv(std::size_t i) {
     std::int32_t a = popInt();
 
     pushInt(a / b);
-    return 1;
+    return i + 1;
 }
 
 std::size_t VirtualMachine::intNeg(std::size_t i) {
     pushInt(-popInt());
-    return 1;
+    return i + 1;
 }
 
 std::size_t VirtualMachine::intLt(std::size_t i) {
@@ -123,7 +139,7 @@ std::size_t VirtualMachine::intLt(std::size_t i) {
     std::int32_t a = popInt();
 
     pushInt(a < b);
-    return 1;
+    return i + 1;
 }
 
 std::size_t VirtualMachine::intGt(std::size_t i) {
@@ -131,7 +147,7 @@ std::size_t VirtualMachine::intGt(std::size_t i) {
     std::int32_t a = popInt();
 
     pushInt(a > b);
-    return 1;
+    return i + 1;
 }
 
 std::size_t VirtualMachine::intEq(std::size_t i) {
@@ -139,14 +155,14 @@ std::size_t VirtualMachine::intEq(std::size_t i) {
     std::int32_t a = popInt();
 
     pushInt(a == b);
-    return 1;
+    return i + 1;
 }
 
 std::size_t VirtualMachine::intNot(std::size_t i) {
     std::int32_t a = popInt();
 
     pushInt(!a);
-    return 1;
+    return i + 1;
 }
 
 std::size_t VirtualMachine::intAnd(std::size_t i) {
@@ -154,7 +170,7 @@ std::size_t VirtualMachine::intAnd(std::size_t i) {
     std::int32_t a = popInt();
 
     pushInt(a && b);
-    return 1;
+    return i + 1;
 }
 
 std::size_t VirtualMachine::intOr(std::size_t i) {
@@ -162,7 +178,7 @@ std::size_t VirtualMachine::intOr(std::size_t i) {
     std::int32_t a = popInt();
 
     pushInt(a || b);
-    return 1;
+    return i + 1;
 }
 
 std::size_t VirtualMachine::intStore(std::size_t i) {
@@ -174,7 +190,7 @@ std::size_t VirtualMachine::intStore(std::size_t i) {
     // clang-format on
 
     localIntVariables[index] = popInt();
-    return 3;
+    return i + 3;
 }
 
 std::size_t VirtualMachine::intLoad(std::size_t i) {
@@ -186,7 +202,7 @@ std::size_t VirtualMachine::intLoad(std::size_t i) {
     // clang-format on
 
     pushInt(localIntVariables[index]);
-    return 3;
+    return i + 3;
 }
 
 std::int32_t VirtualMachine::popInt() {
