@@ -59,6 +59,8 @@ struct Token {
         R_CURLY,
 
         INT,
+
+        IF,
     };
 
     Kind kind{ Kind::PLACEHOLDER };
