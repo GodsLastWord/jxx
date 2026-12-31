@@ -84,7 +84,7 @@ int main(int argc, char* argv[]) {
 
         // COMPILING
         // header
-        auto magicNumber = jxxu::bytesFrom(jxxu::info::MAGIC_NUMBER); 
+        auto magicNumber = jxxu::bytesFrom(jxxu::info::MAGIC_NUMBER);
         auto majorVersion = jxxu::bytesFrom(jxxu::info::MAJOR_VERSION);
         auto minorVersion = jxxu::bytesFrom(jxxu::info::MINOR_VERSION);
 
