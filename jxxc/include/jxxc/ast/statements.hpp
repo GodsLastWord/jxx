@@ -68,4 +68,23 @@ struct BlockStatement : public Statement {
     }
 };
 
+struct IfStatement : public Statement {
+    const Expression* condition;
+    const Statement* thenBody;
+
+    inline explicit IfStatement(const Expression* condition, const Statement* thenBody)
+        : condition{ condition }
+        , thenBody{ thenBody } {
+    }
+
+    inline ~IfStatement() override {
+        delete condition;
+        delete thenBody;
+    }
+
+    inline void accept(visitor::StatementVisitor& v) const override {
+        v.visit(*this);
+    }
+};
+
 } // namespace jxxc::ast
