@@ -109,4 +109,23 @@ struct IfElseStatement : public Statement {
     }
 };
 
+struct WhileStatement : public Statement {
+    const Expression* condition;
+    const Statement* body;
+
+    inline explicit WhileStatement(const Expression* condition, const Statement* body)
+        : condition{ condition }
+        , body{ body } {
+    }
+
+    inline ~WhileStatement() override {
+        delete condition;
+        delete body;
+    }
+
+    inline void accept(visitor::StatementVisitor& v) const override {
+        v.visit(*this);
+    }
+};
+
 } // namespace jxxc::ast
