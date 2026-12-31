@@ -92,9 +92,10 @@ struct IfElseStatement : public Statement {
     const Statement* thenBody;
     const Statement* elseBody;
 
-    inline explicit IfElseStatement(const Expression* condition, const Statement* thenBody)
+    inline explicit IfElseStatement(const Expression* condition, const Statement* thenBody, const Statement* elseBody)
         : condition{ condition }
-        , thenBody{ thenBody } {
+        , thenBody{ thenBody }
+        , elseBody{ elseBody } {
     }
 
     inline ~IfElseStatement() override {
@@ -106,7 +107,6 @@ struct IfElseStatement : public Statement {
     inline void accept(visitor::StatementVisitor& v) const override {
         v.visit(*this);
     }
-
 };
 
 } // namespace jxxc::ast
