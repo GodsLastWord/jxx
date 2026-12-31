@@ -15,6 +15,7 @@ struct InvalidStatement;
 struct ExpressionStatement;
 struct BlockStatement;
 struct IfStatement;
+struct ifElseStatement;
 
 struct Type;
 struct TypeName;
