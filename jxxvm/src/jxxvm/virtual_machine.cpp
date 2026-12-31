@@ -21,7 +21,7 @@ const std::map<std::uint8_t, InstructionFunction> VirtualMachine::INSTRUCTIONS{
     { BI::NO_INSTRUCTION, &VirtualMachine::noInstruction },
     { BI::LOAD_CONSTANT,  &VirtualMachine::loadConstant  },
     { BI::JUMP,           &VirtualMachine::jump          },
-    { BI::JUMP_IF_FALSE,   &VirtualMachine::jumpIfFalse  },
+    { BI::JUMP_IF_FALSE,  &VirtualMachine::jumpIfFalse   },
     { BI::INT_ADD,        &VirtualMachine::intAdd        },
     { BI::INT_SUB,        &VirtualMachine::intSub        },
     { BI::INT_MUL,        &VirtualMachine::intMul        },
@@ -84,14 +84,14 @@ std::size_t VirtualMachine::loadConstant(std::size_t i) {
 }
 
 std::size_t VirtualMachine::jump(std::size_t i) {
-    return i + jxxu::bytesTo<std::int16_t>({ bytecode[i + 1], bytecode[i + 2] });
+    return i + 3 + jxxu::bytesTo<std::int16_t>({ bytecode[i + 1], bytecode[i + 2] });
 }
 
 std::size_t VirtualMachine::jumpIfFalse(std::size_t i) {
     std::int32_t condition = popInt();
 
     if (!condition) {
-        return i + jxxu::bytesTo<std::int16_t>({ bytecode[i + 1], bytecode[i + 2] });
+        return i + 3 + jxxu::bytesTo<std::int16_t>({ bytecode[i + 1], bytecode[i + 2] });
     }
 
     return i + 3;
