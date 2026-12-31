@@ -83,6 +83,17 @@ void ASTPrinter::visit(const ast::BlockStatement& stmt) {
     print(")");
 }
 
+void ASTPrinter::visit(const ast::IfStatement& stmt) {
+    print("(if");
+
+    tabDepth++;
+    stmt.condition->accept(*this);
+    stmt.thenBody->accept(*this);
+    tabDepth--;
+
+    print(")");
+}
+
 void ASTPrinter::visit(const ast::Type& type) {
     type.accept(*this);
 }

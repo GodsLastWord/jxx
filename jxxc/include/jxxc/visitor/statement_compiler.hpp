@@ -16,6 +16,7 @@ class StatementCompiler : private StatementVisitor {
     std::vector<std::uint8_t> bytecode;
 
     std::size_t currentSubscopeIndex{ 0 };
+    bool makeScope{ true };
 
     const ConstantPool& constants;
     const LexemePool& lexemes;
@@ -32,6 +33,16 @@ private:
     void visit(const ast::InvalidStatement&) override;
     void visit(const ast::ExpressionStatement&) override;
     void visit(const ast::BlockStatement&) override;
+    void visit(const ast::IfStatement&) override;
+
+    auto compileExpression(const ast::Expression&) -> std::vector<std::uint8_t>;
+    auto compileStatement(const ast::Statement&, bool) -> std::vector<std::uint8_t>;
+
+    void emitByte(std::uint8_t);
+    void emit2Bytes(std::uint16_t);
+    void emit2SignedBytes(std::int16_t);
+
+    void append(const std::vector<std::uint8_t>&);
 };
 
 } // namespace jxxc::visitor
