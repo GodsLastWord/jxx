@@ -37,6 +37,7 @@ struct StatementVisitor {
     virtual void visit(const ast::InvalidStatement&) = 0;
     virtual void visit(const ast::ExpressionStatement&) = 0;
     virtual void visit(const ast::BlockStatement&) = 0;
+    virtual void visit(const ast::IfStatement&) = 0;
 };
 
 struct TypeVisitor {
