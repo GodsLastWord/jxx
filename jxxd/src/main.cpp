@@ -87,6 +87,20 @@ void printBytecode(const std::vector<std::uint8_t>& bytecode) {
                 i += 3;
                 break;
 
+            case jxxu::BytecodeInstruction::JUMP:
+                std::println(
+                    "JUMP {}:",
+                    jxxu::bytesTo<std::uint16_t>({ bytecode[i + 1], bytecode[i + 2] }));
+                i += 3;
+                break;
+
+            case jxxu::BytecodeInstruction::JUMP_IF_FALSE:
+                std::println(
+                    "JUMP_IF_TRUE {}:",
+                    i + 2 + jxxu::bytesTo<std::uint16_t>({ bytecode[i + 1], bytecode[i + 2] }));
+                i += 3;
+                break;
+
             case jxxu::BytecodeInstruction::INT_ADD:
                 std::println("INT_ADD");
                 i++;
@@ -116,22 +130,22 @@ void printBytecode(const std::vector<std::uint8_t>& bytecode) {
                 std::println("INT_LT");
                 i++;
                 break;
-                
+
             case jxxu::BytecodeInstruction::INT_GT:
                 std::println("INT_GT");
                 i++;
                 break;
-                
+
             case jxxu::BytecodeInstruction::INT_EQ:
                 std::println("INT_EQ");
                 i++;
                 break;
-                
+
             case jxxu::BytecodeInstruction::INT_NOT:
                 std::println("INT_NOT");
                 i++;
                 break;
-                
+
             case jxxu::BytecodeInstruction::INT_AND:
                 std::println("INT_AND");
                 i++;
@@ -141,7 +155,7 @@ void printBytecode(const std::vector<std::uint8_t>& bytecode) {
                 std::println("INT_OR");
                 i++;
                 break;
-                
+
             case jxxu::BytecodeInstruction::INT_STORE:
                 std::println(
                     "INT_STORE {}",
