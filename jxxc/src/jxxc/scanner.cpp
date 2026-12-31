@@ -34,11 +34,12 @@ const std::map<std::string, Token::Kind> Scanner::SEPARATORS{
 };
 
 const std::map<std::string, Token::Kind> Scanner::KEYWORDS{
-    { "and",  Token::Kind::AND  },
-    { "or",   Token::Kind::OR   },
-    { "int",  Token::Kind::INT  },
-    { "if",   Token::Kind::IF   },
-    { "else", Token::Kind::ELSE },
+    { "and",   Token::Kind::AND   },
+    { "or",    Token::Kind::OR    },
+    { "int",   Token::Kind::INT   },
+    { "if",    Token::Kind::IF    },
+    { "else",  Token::Kind::ELSE  },
+    { "while", Token::Kind::WHILE },
 };
 
 Scanner::Scanner(SourceText& source, LexemePool& lexemes, ErrorFormatter& errfmt)
