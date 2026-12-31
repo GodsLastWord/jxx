@@ -79,6 +79,7 @@ private:
     auto parseStatement() -> ast::Statement*;
     auto parseBlockStatement() -> ast::Statement*;
     auto parseIfStatement() -> ast::Statement*;
+    auto parseWhileStatement() -> ast::Statement*;
 
     auto parseType() -> ast::TypeName*;
 

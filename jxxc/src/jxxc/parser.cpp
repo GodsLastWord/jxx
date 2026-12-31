@@ -164,6 +164,8 @@ auto Parser::parseStatement() -> ast::Statement* {
         }
         case Token::Kind::IF:
             return parseIfStatement();
+        case Token::Kind::WHILE:
+            return parseWhileStatement();
         default:
             break;
     }
@@ -220,6 +222,21 @@ auto Parser::parseIfStatement() -> ast::Statement* {
 
     context.variables.endScope();
     return new ast::IfElseStatement{ condition, thenBody, elseBody };
+}
+
+auto Parser::parseWhileStatement() -> ast::Statement* {
+    advance(); // skip `while`
+
+    context.variables.beginScope();
+
+    consume({ Token::Kind::L_ROUND }, "`(` to begin a condition");
+    auto condition = parseEitherExpression();
+    consume({ Token::Kind::R_ROUND }, "`)` to begin a condition");
+
+    auto body = parseBlockStatement();
+
+    context.variables.endScope();
+    return new ast::WhileStatement{ condition, body };
 }
 
 auto Parser::parseType() -> ast::TypeName* {
