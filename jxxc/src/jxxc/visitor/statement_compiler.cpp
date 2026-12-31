@@ -84,7 +84,8 @@ void StatementCompiler::visit(const ast::IfElseStatement& stmt) {
     append(conditionBytecode);
 
     emitByte(jxxu::BytecodeInstruction::JUMP_IF_FALSE);
-    emit2SignedBytes(std::uint16_t(thenBody.size()));
+    // there is `+ 3` becuase we append also `JUMP` + index which is equal to 3 bytes, so `thenBody` becomes 3 bytes longer
+    emit2SignedBytes(std::uint16_t(thenBody.size()) + 3);
 
     append(thenBody);
 
