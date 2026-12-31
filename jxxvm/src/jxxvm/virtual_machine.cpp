@@ -25,6 +25,12 @@ const std::map<std::uint8_t, InstructionFunction> VirtualMachine::INSTRUCTIONS{
     { BI::INT_MUL,        &VirtualMachine::intMul        },
     { BI::INT_DIV,        &VirtualMachine::intDiv        },
     { BI::INT_NEG,        &VirtualMachine::intNeg        },
+    { BI::INT_LT,         &VirtualMachine::intLt         },
+    { BI::INT_GT,         &VirtualMachine::intGt         },
+    { BI::INT_EQ,         &VirtualMachine::intEq         },
+    { BI::INT_NOT,        &VirtualMachine::intNot        },
+    { BI::INT_AND,        &VirtualMachine::intAnd        },
+    { BI::INT_OR,         &VirtualMachine::intOr         },
     { BI::INT_STORE,      &VirtualMachine::intStore      },
     { BI::INT_LOAD,       &VirtualMachine::intLoad       },
 };
@@ -109,6 +115,53 @@ std::size_t VirtualMachine::intDiv(std::size_t i) {
 
 std::size_t VirtualMachine::intNeg(std::size_t i) {
     pushInt(-popInt());
+    return 1;
+}
+
+std::size_t VirtualMachine::intLt(std::size_t i) {
+    std::int32_t b = popInt();
+    std::int32_t a = popInt();
+
+    pushInt(a < b);
+    return 1;
+}
+
+std::size_t VirtualMachine::intGt(std::size_t i) {
+    std::int32_t b = popInt();
+    std::int32_t a = popInt();
+
+    pushInt(a > b);
+    return 1;
+}
+
+std::size_t VirtualMachine::intEq(std::size_t i) {
+    std::int32_t b = popInt();
+    std::int32_t a = popInt();
+
+    pushInt(a == b);
+    return 1;
+}
+
+std::size_t VirtualMachine::intNot(std::size_t i) {
+    std::int32_t a = popInt();
+
+    pushInt(!a);
+    return 1;
+}
+
+std::size_t VirtualMachine::intAnd(std::size_t i) {
+    std::int32_t b = popInt();
+    std::int32_t a = popInt();
+
+    pushInt(a && b);
+    return 1;
+}
+
+std::size_t VirtualMachine::intOr(std::size_t i) {
+    std::int32_t b = popInt();
+    std::int32_t a = popInt();
+
+    pushInt(a || b);
     return 1;
 }
 
