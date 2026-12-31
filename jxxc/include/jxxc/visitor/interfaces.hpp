@@ -38,6 +38,7 @@ struct StatementVisitor {
     virtual void visit(const ast::ExpressionStatement&) = 0;
     virtual void visit(const ast::BlockStatement&) = 0;
     virtual void visit(const ast::IfStatement&) = 0;
+    virtual void visit(const ast::IfElseStatement&) = 0;
 };
 
 struct TypeVisitor {
@@ -65,4 +66,4 @@ struct ASTVisitor : public ExpressionVisitor, public StatementVisitor, public Ty
     ASTVisitor& operator=(ASTVisitor&&) = delete;
 };
 
-}
+} // namespace jxxc::visitor
