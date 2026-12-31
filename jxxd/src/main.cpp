@@ -90,14 +90,14 @@ void printBytecode(const std::vector<std::uint8_t>& bytecode) {
             case jxxu::BytecodeInstruction::JUMP:
                 std::println(
                     "JUMP {}:",
-                    i + 3 + jxxu::bytesTo<std::uint16_t>({ bytecode[i + 1], bytecode[i + 2] }));
+                    i + 3 + jxxu::bytesTo<std::int16_t>({ bytecode[i + 1], bytecode[i + 2] }));
                 i += 3;
                 break;
 
             case jxxu::BytecodeInstruction::JUMP_IF_FALSE:
                 std::println(
                     "JUMP_IF_FALSE {}:",
-                    i + 3 + jxxu::bytesTo<std::uint16_t>({ bytecode[i + 1], bytecode[i + 2] }));
+                    i + 3 + jxxu::bytesTo<std::int16_t>({ bytecode[i + 1], bytecode[i + 2] }));
                 i += 3;
                 break;
 
