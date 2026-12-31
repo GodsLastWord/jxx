@@ -87,4 +87,26 @@ struct IfStatement : public Statement {
     }
 };
 
+struct IfElseStatement : public Statement {
+    const Expression* condition;
+    const Statement* thenBody;
+    const Statement* elseBody;
+
+    inline explicit IfElseStatement(const Expression* condition, const Statement* thenBody)
+        : condition{ condition }
+        , thenBody{ thenBody } {
+    }
+
+    inline ~IfElseStatement() override {
+        delete condition;
+        delete thenBody;
+        delete elseBody;
+    }
+
+    inline void accept(visitor::StatementVisitor& v) const override {
+        v.visit(*this);
+    }
+
+};
+
 } // namespace jxxc::ast
