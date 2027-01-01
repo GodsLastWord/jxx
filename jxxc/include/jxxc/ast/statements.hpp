@@ -132,17 +132,20 @@ struct ForStatement : public Statement {
     const Expression* initialization;
     const Expression* condition;
     const Expression* iteration;
+    const Statement* body;
 
-    inline explicit ForStatement(const Expression* initialization, const Expression* condition, const Expression* iteration)
+    inline explicit ForStatement(const Expression* initialization, const Expression* condition, const Expression* iteration, const Statement* body)
         : initialization{ initialization }
         , condition{ condition }
-        , iteration{ iteration } {
+        , iteration{ iteration }
+        , body{ body } {
     }
 
     inline ~ForStatement() override {
         delete initialization;
         delete condition;
         delete iteration;
+        delete body;
     }
 
     inline void accept(visitor::StatementVisitor& v) const override {
