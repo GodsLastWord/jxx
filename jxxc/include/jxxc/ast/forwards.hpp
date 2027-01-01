@@ -17,6 +17,7 @@ struct BlockStatement;
 struct IfStatement;
 struct IfElseStatement;
 struct WhileStatement;
+struct ForStatement;
 
 struct Type;
 struct TypeName;

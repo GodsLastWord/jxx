@@ -128,4 +128,26 @@ struct WhileStatement : public Statement {
     }
 };
 
+struct ForStatement : public Statement {
+    const Expression* initialization;
+    const Expression* condition;
+    const Expression* iteration;
+
+    inline explicit ForStatement(const Expression* initialization, const Expression* condition, const Expression* iteration)
+        : initialization{ initialization }
+        , condition{ condition }
+        , iteration{ iteration } {
+    }
+
+    inline ~ForStatement() override {
+        delete initialization;
+        delete condition;
+        delete iteration;
+    }
+
+    inline void accept(visitor::StatementVisitor& v) const override {
+        v.visit(*this);
+    }
+};
+
 } // namespace jxxc::ast
