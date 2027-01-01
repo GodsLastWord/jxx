@@ -116,6 +116,29 @@ void StatementCompiler::visit(const ast::WhileStatement& stmt) {
     emit2SignedBytes(-std::int16_t(condition.size() + 3 + body.size()));
 }
 
+void StatementCompiler::visit(const ast::ForStatement& stmt) {
+    variables.goDownTo(currentSubscopeIndex);
+
+    auto initialization = compileExpression(*stmt.initialization);
+    auto condition = compileExpression(*stmt.condition);
+    auto iteration = compileExpression(*stmt.iteration);
+    auto body = compileStatement(*stmt.body);
+
+    variables.goUp();
+    currentSubscopeIndex += 1;
+
+    append(initialization);
+
+    append(condition);
+    emitByte(jxxu::BytecodeInstruction::JUMP_IF_FALSE);
+    emit2SignedBytes(std::int16_t(body.size() + iteration.size() + 3));
+
+    append(body);
+    append(iteration);
+    emitByte(jxxu::BytecodeInstruction::JUMP);
+    emit2SignedBytes(-std::int16_t(condition.size() + 3 + body.size() + iteration.size()));
+}
+
 auto StatementCompiler::compileExpression(const ast::Expression& expr) -> std::vector<std::uint8_t> {
     return ExpressionCompiler::compile(expr, constants, variables, lexemes, errfmt);
 }
