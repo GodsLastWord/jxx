@@ -117,6 +117,19 @@ void ASTPrinter::visit(const ast::WhileStatement& stmt) {
     print(")");
 }
 
+void ASTPrinter::visit(const ast::ForStatement& stmt) {
+    print("(for");
+
+    tabDepth++;
+    stmt.initialization->accept(*this);
+    stmt.condition->accept(*this);
+    stmt.iteration->accept(*this);
+    stmt.body->accept(*this);
+    tabDepth--;
+
+    print(")");
+}
+
 void ASTPrinter::visit(const ast::Type& type) {
     type.accept(*this);
 }
