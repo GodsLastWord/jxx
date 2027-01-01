@@ -16,6 +16,7 @@ std::map<Token::Kind, Parser::ParseRule> Parser::PARSE_RULES{
     { Token::Kind::MINUS,                 { Precedence::ADDITIVE, &Parser::unary, &Parser::binary } },
     { Token::Kind::STAR,                  { Precedence::MULTIPLICATIVE, nullptr, &Parser::binary }  },
     { Token::Kind::SLASH,                 { Precedence::MULTIPLICATIVE, nullptr, &Parser::binary }  },
+    { Token::Kind::PERCENT,               { Precedence::MULTIPLICATIVE, nullptr, &Parser::binary }  },
     { Token::Kind::ASSIGN,                { Precedence::ASSIGNMENT, nullptr, &Parser::assign }      },
     { Token::Kind::LESS_THAN,             { Precedence::COMPARISON, nullptr, &Parser::binary }      },
     { Token::Kind::GREATER_THAN,          { Precedence::COMPARISON, nullptr, &Parser::binary }      },
