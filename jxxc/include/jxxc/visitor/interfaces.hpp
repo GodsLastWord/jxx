@@ -40,6 +40,7 @@ struct StatementVisitor {
     virtual void visit(const ast::IfStatement&) = 0;
     virtual void visit(const ast::IfElseStatement&) = 0;
     virtual void visit(const ast::WhileStatement&) = 0;
+    virtual void visit(const ast::ForStatement&) = 0;
 };
 
 struct TypeVisitor {
