@@ -121,6 +121,11 @@ void printBytecode(const std::vector<std::uint8_t>& bytecode) {
                 i++;
                 break;
 
+            case jxxu::BytecodeInstruction::INT_MOD:
+                std::println("INT_MOD");
+                i++;
+                break;
+
             case jxxu::BytecodeInstruction::INT_NEG:
                 std::println("INT_NEG");
                 i++;
