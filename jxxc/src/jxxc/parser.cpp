@@ -218,17 +218,34 @@ auto Parser::parseIfStatement() -> ast::Statement* {
 
 auto Parser::parseWhileStatement() -> ast::Statement* {
     advance(); // skip `while`
-
     context.variables.beginScope();
 
     consume({ Token::Kind::L_ROUND }, "`(` to begin a condition");
     auto condition = parseEitherExpression();
-    consume({ Token::Kind::R_ROUND }, "`)` to begin a condition");
+    consume({ Token::Kind::R_ROUND }, "`)` to end a condition");
 
     auto body = parseBlockStatement();
 
     context.variables.endScope();
     return new ast::WhileStatement{ condition, body };
+}
+
+auto Parser::parseForStatement() -> ast::Statement* {
+    advance(); // skip `for`
+    context.variables.beginScope();
+
+    consume({ Token::Kind::L_ROUND }, "`(` to begin a condition");
+    auto initialization = parseEitherExpression();
+    consume({ Token::Kind::SEMICOLON }, "`;` to separate conditions");
+    auto condition = parseExpression();
+    consume({ Token::Kind::SEMICOLON }, "`;` to separate conditions");
+    auto iteration = parseExpression();
+    consume({ Token::Kind::R_ROUND }, "`)` to end a condition");
+
+    auto body = parseBlockStatement();
+
+    context.variables.endScope();
+    return new ast::ForStatement{ initialization, condition, iteration, body };
 }
 
 auto Parser::parseType() -> ast::TypeName* {

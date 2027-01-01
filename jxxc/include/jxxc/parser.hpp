@@ -80,6 +80,7 @@ private:
     auto parseBlockStatement() -> ast::Statement*;
     auto parseIfStatement() -> ast::Statement*;
     auto parseWhileStatement() -> ast::Statement*;
+    auto parseForStatement() -> ast::Statement*;
 
     auto parseType() -> ast::TypeName*;
 
