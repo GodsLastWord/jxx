@@ -170,8 +170,8 @@ auto Parser::parseStatement() -> ast::Statement* {
     visitor::AssignmentChecker::checkForCorrectness(*expr, context.errfmt);
 
     ast::Statement* stmt = new ast::ExpressionStatement{ expr };
-    consume({ Token::Kind::SEMICOLON }, "`;`");
 
+    consume({ Token::Kind::SEMICOLON }, "`;`");
     return stmt;
 }
 
@@ -200,6 +200,7 @@ auto Parser::parseIfStatement() -> ast::Statement* {
     auto thenBody = parseBlockStatement();
 
     if (!checkCurrent({ Token::Kind::ELSE })) {
+        context.variables.endScope();
         return new ast::IfStatement{ condition, thenBody };
     }
 
