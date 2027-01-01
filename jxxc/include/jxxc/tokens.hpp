@@ -64,6 +64,7 @@ struct Token {
         ELSE,
 
         WHILE,
+        FOR,
     };
 
     Kind kind{ Kind::PLACEHOLDER };
