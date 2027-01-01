@@ -87,19 +87,19 @@ void printBytecode(const std::vector<std::uint8_t>& bytecode) {
                 i += 3;
                 break;
 
-            case jxxu::BytecodeInstruction::JUMP:
-                std::println(
-                    "JUMP {}:",
-                    i + 3 + jxxu::bytesTo<std::int16_t>({ bytecode[i + 1], bytecode[i + 2] }));
+            case jxxu::BytecodeInstruction::JUMP: {
+                auto index = jxxu::bytesTo<std::int16_t>({ bytecode[i + 1], bytecode[i + 2] });
+                std::println("JUMP {}:", i + (index > 0 ? index + 3 : index - 3));
                 i += 3;
                 break;
+            }
 
-            case jxxu::BytecodeInstruction::JUMP_IF_FALSE:
-                std::println(
-                    "JUMP_IF_FALSE {}:",
-                    i + 3 + jxxu::bytesTo<std::int16_t>({ bytecode[i + 1], bytecode[i + 2] }));
+            case jxxu::BytecodeInstruction::JUMP_IF_FALSE: {
+                auto index = jxxu::bytesTo<std::int16_t>({ bytecode[i + 1], bytecode[i + 2] });
+                std::println("JUMP_IF_FALSE {}:", i + (index > 0 ? index + 3 : index - 3));
                 i += 3;
                 break;
+            }
 
             case jxxu::BytecodeInstruction::INT_ADD:
                 std::println("INT_ADD");
