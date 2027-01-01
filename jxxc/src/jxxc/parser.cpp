@@ -160,6 +160,8 @@ auto Parser::parseStatement() -> ast::Statement* {
             return parseIfStatement();
         case Token::Kind::WHILE:
             return parseWhileStatement();
+        case Token::Kind::FOR:
+            return parseForStatement();
         default:
             break;
     }
