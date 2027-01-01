@@ -40,6 +40,7 @@ const std::map<std::string, Token::Kind> Scanner::KEYWORDS{
     { "if",    Token::Kind::IF    },
     { "else",  Token::Kind::ELSE  },
     { "while", Token::Kind::WHILE },
+    { "for",   Token::Kind::FOR   },
 };
 
 Scanner::Scanner(SourceText& source, LexemePool& lexemes, ErrorFormatter& errfmt)
