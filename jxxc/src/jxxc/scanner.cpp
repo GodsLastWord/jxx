@@ -17,6 +17,7 @@ const std::map<std::string, Token::Kind> Scanner::OPERATORS{
     { "-",  Token::Kind::MINUS                 },
     { "*",  Token::Kind::STAR                  },
     { "/",  Token::Kind::SLASH                 },
+    { "%",  Token::Kind::PERCENT               },
     { "=",  Token::Kind::ASSIGN                },
     { "<",  Token::Kind::LESS_THAN             },
     { ">",  Token::Kind::GREATER_THAN          },
