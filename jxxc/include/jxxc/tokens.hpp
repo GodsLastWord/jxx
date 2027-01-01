@@ -37,6 +37,7 @@ struct Token {
         MINUS,
         STAR,
         SLASH,
+        PERCENT,
 
         ASSIGN,
 
