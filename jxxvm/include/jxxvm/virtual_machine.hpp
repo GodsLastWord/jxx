@@ -42,6 +42,7 @@ private:
     std::size_t intSub(std::size_t);
     std::size_t intMul(std::size_t);
     std::size_t intDiv(std::size_t);
+    std::size_t intMod(std::size_t);
     std::size_t intNeg(std::size_t);
     std::size_t intLt(std::size_t);
     std::size_t intGt(std::size_t);

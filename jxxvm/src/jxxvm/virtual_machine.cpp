@@ -26,6 +26,7 @@ const std::map<std::uint8_t, InstructionFunction> VirtualMachine::INSTRUCTIONS{
     { BI::INT_SUB,        &VirtualMachine::intSub        },
     { BI::INT_MUL,        &VirtualMachine::intMul        },
     { BI::INT_DIV,        &VirtualMachine::intDiv        },
+    { BI::INT_MOD,        &VirtualMachine::intMod        },
     { BI::INT_NEG,        &VirtualMachine::intNeg        },
     { BI::INT_LT,         &VirtualMachine::intLt         },
     { BI::INT_GT,         &VirtualMachine::intGt         },
@@ -126,6 +127,14 @@ std::size_t VirtualMachine::intDiv(std::size_t i) {
     std::int32_t a = popInt();
 
     pushInt(a / b);
+    return i + 1;
+}
+
+std::size_t VirtualMachine::intMod(std::size_t i) {
+    std::int32_t b = popInt();
+    std::int32_t a = popInt();
+
+    pushInt(a % b);
     return i + 1;
 }
 
