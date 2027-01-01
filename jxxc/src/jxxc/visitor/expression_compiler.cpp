@@ -65,6 +65,9 @@ void ExpressionCompiler::visit(const ast::BinaryExpression& expr) {
         case Token::Kind::SLASH:
             emitByte(jxxu::BytecodeInstruction::INT_DIV);
             break;
+        case Token::Kind::PERCENT:
+            emitByte(jxxu::BytecodeInstruction::INT_MOD);
+            break;
         case Token::Kind::LESS_THAN:
             emitByte(jxxu::BytecodeInstruction::INT_LT);
             break;
